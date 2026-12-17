@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="manifest" href="manifest.webmanifest?v=2">
 <meta name="theme-color" content="#041e4d">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -555,6 +555,7 @@ header{top:env(safe-area-inset-top);padding-top:5px}
 
 <section id="scheduleSection" class="hidden">
 <h2>📅 التدريب والمباريات</h2>
+<p class="muted">⚽ الحصة الحالية: يوم الأحد — من 9:00 صباحاً إلى 12:00، ملعب الريزو.</p>
 <button class="btn primary big" type="button" id="addEventBtn">➕ زيد حصة / مباراة</button>
 <div class="card hidden" id="eventFormWrap">
 <h3 id="eventFormTitle">زيد حصة / مباراة</h3>
@@ -601,7 +602,7 @@ header{top:env(safe-area-inset-top);padding-top:5px}
 </main>
 </div>
 
-<script src="config.js?v=1"></script>
+<script src="config.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -1555,7 +1556,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./sw.js?v=1", { updateViaCache: "none" });
+      const reg = await navigator.serviceWorker.register("./sw.js?v=2", { updateViaCache: "none" });
       const checkForUpdate = () => { reg.update().catch(() => {}); };
       checkForUpdate();
       setInterval(checkForUpdate, 60 * 1000);

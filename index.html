@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="manifest" href="manifest.webmanifest?v=2">
 <meta name="theme-color" content="#041e4d">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -405,7 +405,7 @@ header{top:env(safe-area-inset-top)}
 <p class="muted">هنا الأعضاء كيشوفو جدول حصص التدريب والمباريات. الإدارة هي اللي كتحدّث الجدول.</p>
 <table><thead><tr><th>النوع</th><th>الفئة</th><th>النهار والوقت</th><th>المكان</th></tr></thead>
 <tbody id="scheduleBody">
-<tr><td>حصة تدريب</td><td>جميع الفئات</td><td>سيتم الإعلان قريباً</td><td>سيتم الإعلان قريباً</td></tr>
+<tr><td>⚽ حصة تدريب</td><td>جميع الفئات</td><td>يوم الأحد — من 9:00 صباحاً إلى 12:00</td><td>ملعب الريزو</td></tr>
 <tr><td>مباراة</td><td>جميع الفئات</td><td>سيتم الإعلان قريباً</td><td>سيتم الإعلان قريباً</td></tr>
 </tbody></table></section>
 
@@ -429,7 +429,7 @@ header{top:env(safe-area-inset-top)}
 </div></section>
 </main>
 <footer><img class="flogo" src="assets/logo.jpg" alt="شعار نادي أجيال الفريحيين الرياضي"><br><b style="color:#fff;font-size:1.02rem">نادي أجيال الفريحيين الرياضي</b><br>C.A.F.S — القوة، الانضباط، روح الفريق 🦁<br>📞 <a href="tel:+212669731459" dir="ltr">0669731459</a><br><a href="admin.html" style="opacity:.65;font-size:.92rem">🔐 بلاصة الإدارة</a><br>© 2026 نادي أجيال الفريحيين الرياضي</footer>
-<script src="config.js?v=1"></script>
+<script src="config.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -538,7 +538,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./sw.js?v=1", { updateViaCache: "none" });
+      const reg = await navigator.serviceWorker.register("./sw.js?v=2", { updateViaCache: "none" });
       const checkForUpdate = () => { reg.update().catch(() => {}); };
       checkForUpdate();
       setInterval(checkForUpdate, 60 * 1000);
