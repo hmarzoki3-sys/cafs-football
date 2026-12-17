@@ -1,4 +1,4 @@
--- جمعية شباب أجيال الفريحيين لكرة القدم — Supabase schema
+-- نادي أجيال الفريحيين الرياضي C.A.F.S — Supabase schema
 -- شغّل هاد الملف كامل في Supabase Dashboard > SQL Editor > New query > Run
 -- الأمان: التسجيلات واللاعبون والأداء ما كيبانوش للعموم (anon).
 -- العموم يقدرو غير: يصيفطو تسجيل جديد، ويشوفو الجدول المنشور.
@@ -45,23 +45,25 @@ end;
 $$;
 
 -- ============================================================
--- الإعدادات: المبالغ اللي ضبطها المدير (100 شهري / 50 انخراط / 50 لصورنص)
+-- الإعدادات: الشهر 100 / الانخراط 50 / البدلة 220 / التندار الصغار 250 / الكبار 280
 -- ============================================================
 create table if not exists public.settings (
   id integer primary key check (id = 1),
   monthly_fee numeric(10,2) check (monthly_fee is null or monthly_fee >= 0),
   joining_fee numeric(10,2) check (joining_fee is null or joining_fee >= 0),
-  insurance_fee numeric(10,2) check (insurance_fee is null or insurance_fee >= 0),
+  kit_fee numeric(10,2) check (kit_fee is null or kit_fee >= 0),
+  tracksuit_small_fee numeric(10,2) check (tracksuit_small_fee is null or tracksuit_small_fee >= 0),
+  tracksuit_big_fee numeric(10,2) check (tracksuit_big_fee is null or tracksuit_big_fee >= 0),
   currency text not null default 'MAD',
   season text,
   monthly_due_day integer not null default 1 check (monthly_due_day between 1 and 28),
-  insurance_due_date date,
   updated_at timestamptz not null default now()
 );
 
-insert into public.settings (id, monthly_fee, joining_fee, insurance_fee)
-values (1, 100, 50, 50)
-on conflict (id) do nothing;
+insert into public.settings (id, monthly_fee, joining_fee, kit_fee, tracksuit_small_fee, tracksuit_big_fee, season)
+values (1, 100, 50, 220, 250, 280, '2026-2027')
+on conflict (id) do update set monthly_fee=100, joining_fee=50, kit_fee=220,
+  tracksuit_small_fee=250, tracksuit_big_fee=280, season=coalesce(public.settings.season,'2026-2027');
 
 -- ============================================================
 -- التسجيلات العمومية
@@ -105,13 +107,13 @@ create table if not exists public.players (
 );
 
 -- ============================================================
--- الأداء: الاشتراك الشهري + الانخراط + لصورنص
--- period: للشهري بصيغة YYYY-MM، وللانخراط ولصورنص اسم الموسم مثلا 2026-2027 (ولا السنة)
+-- الأداء: الشهري + الانخراط + البدلة + التندار الصغار/الكبار
+-- period: للشهري YYYY-MM، وللباقي اسم الموسم مثلا 2026-2027
 -- ============================================================
 create table if not exists public.payments (
   id uuid primary key default gen_random_uuid(),
   player_id uuid not null references public.players(id) on delete cascade,
-  type text not null check (type in ('monthly','insurance','joining')),
+  type text not null check (type in ('monthly','joining','kit','tracksuit_small','tracksuit_big')),
   period text not null check (char_length(trim(period)) between 4 and 30),
   amount numeric(10,2) not null check (amount >= 0),
   paid_at date not null default current_date,
@@ -271,38 +273,36 @@ create policy "admins manage expenses" on public.expenses
   using (public.is_admin()) with check (public.is_admin());
 
 -- ============================================================
--- الانخراط (joining) + ضبط المبالغ: 100 شهري / 50 انخراط / 50 لصورنص
--- هاد البلوك آمن يتشغّل على قاعدة خدامة ديجا (migration)
+-- أنواع الأداء ديال C.A.F.S + الأثمنة (آمن يتشغّل على قاعدة خدامة)
 -- ============================================================
-alter table public.settings
-  add column if not exists joining_fee numeric(10,2)
-  check (joining_fee is null or joining_fee >= 0);
-
--- نحيّدو أي قيد قديم على نوع الأداء (الاسم يقدر يكون متولّد تلقائياً)
+alter table public.settings add column if not exists kit_fee numeric(10,2) check (kit_fee is null or kit_fee >= 0);
+alter table public.settings add column if not exists tracksuit_small_fee numeric(10,2) check (tracksuit_small_fee is null or tracksuit_small_fee >= 0);
+alter table public.settings add column if not exists tracksuit_big_fee numeric(10,2) check (tracksuit_big_fee is null or tracksuit_big_fee >= 0);
 do $$
 declare c record;
 begin
-  for c in
-    select conname from pg_constraint
-    where conrelid = 'public.payments'::regclass
-      and contype = 'c'
-      and pg_get_constraintdef(oid) ilike '%type%insurance%'
-  loop
-    execute format('alter table public.payments drop constraint %I', c.conname);
-  end loop;
+  for c in select conname from pg_constraint
+    where conrelid='public.payments'::regclass and contype='c'
+      and pg_get_constraintdef(oid) ilike '%type%'
+  loop execute format('alter table public.payments drop constraint %I', c.conname); end loop;
 end $$;
+alter table public.payments add constraint payments_type_check
+  check (type in ('monthly','joining','kit','tracksuit_small','tracksuit_big'));
+insert into public.settings (id, monthly_fee, joining_fee, kit_fee, tracksuit_small_fee, tracksuit_big_fee, season)
+values (1,100,50,220,250,280,'2026-2027')
+on conflict (id) do update set monthly_fee=100, joining_fee=50, kit_fee=220,
+  tracksuit_small_fee=250, tracksuit_big_fee=280, season=coalesce(public.settings.season,'2026-2027');
 
-alter table public.payments
-  add constraint payments_type_check
-  check (type in ('monthly','insurance','joining'));
-
-insert into public.settings (id, monthly_fee, joining_fee, insurance_fee)
-values (1, 100, 50, 50)
-on conflict (id) do update
-  set monthly_fee = 100,
-      joining_fee = 50,
-      insurance_fee = 50;
-
+-- حصة الأحد 9:00-12:00 ملعب الريزو (الأحد الجاي إلا فات هاد الأحد)
+insert into public.schedule_events (type,title,category,starts_at,location,notes,published)
+select 'training','حصة تدريب','جميع الفئات',
+  ((case when (date_trunc('week', now() at time zone 'Africa/Casablanca') + interval '6 days 9 hours')
+        <= (now() at time zone 'Africa/Casablanca')
+        then date_trunc('week', now() at time zone 'Africa/Casablanca') + interval '13 days 9 hours'
+        else date_trunc('week', now() at time zone 'Africa/Casablanca') + interval '6 days 9 hours' end)
+   at time zone 'Africa/Casablanca'),
+  'ملعب الريزو','يوم الأحد من 9:00 صباحاً إلى 12:00', true
+where not exists (select 1 from public.schedule_events where title='حصة تدريب' and location='ملعب الريزو');
 
 -- ============================================================
 -- صورة اللاعب + حضور التدريب
@@ -342,9 +342,9 @@ create policy "admins manage attendance" on public.attendance
   using (public.is_admin()) with check (public.is_admin());
 
 -- ============================================================
--- خطوة يدوية بعد إنشاء مستخدم الإدارة في Authentication > Users:
--- بدّل الإيميل إلا كان مختلف، ثم شغّل هاد السطر بوحدو:
---
+-- خطوة يدوية بعد إنشاء مستخدم الإدارة في Authentication > Users
+-- بالإيميل الداخلي 0669731459@cafs-football.local (الدخول فالموقع بالنمرة):
 -- insert into public.app_admins (user_id, email)
+-- select id, email from auth.users where email='0669731459@cafs-football.local'
 -- on conflict (user_id) do nothing;
 -- ============================================================

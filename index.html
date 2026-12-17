@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="manifest" href="manifest.webmanifest?v=3">
 <meta name="theme-color" content="#041e4d">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -333,7 +333,7 @@ header{top:env(safe-area-inset-top)}
 <script>if(/type=(recovery|invite)/.test(location.hash))location.replace("admin.html"+location.hash);</script>
 </head>
 <body>
-<div class="topbar">⚽ التسجيل مفتوح — مرحبا بجميع اللاعبين · نسخة معاينة</div>
+<div class="topbar">⚽ التسجيل مفتوح — مرحبا بجميع اللاعبين</div>
 <div id="installBanner" role="region" aria-label="تثبيت التطبيق">
 <img src="icons/icon-192.png" alt="">
 <div id="installText">📲 ثبّت تطبيق أجيال الفريحيين فتيليفونك<small id="installHint">يولي عندك بحال أي تطبيق، بلا ما تدخل للمتصفح</small></div>
@@ -429,7 +429,7 @@ header{top:env(safe-area-inset-top)}
 </div></section>
 </main>
 <footer><img class="flogo" src="assets/logo.jpg" alt="شعار نادي أجيال الفريحيين الرياضي"><br><b style="color:#fff;font-size:1.02rem">نادي أجيال الفريحيين الرياضي</b><br>C.A.F.S — القوة، الانضباط، روح الفريق 🦁<br>📞 <a href="tel:+212669731459" dir="ltr">0669731459</a><br><a href="admin.html" style="opacity:.65;font-size:.92rem">🔐 بلاصة الإدارة</a><br>© 2026 نادي أجيال الفريحيين الرياضي</footer>
-<script src="config.js?v=2"></script>
+<script src="config.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -538,7 +538,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./sw.js?v=2", { updateViaCache: "none" });
+      const reg = await navigator.serviceWorker.register("./sw.js?v=3", { updateViaCache: "none" });
       const checkForUpdate = () => { reg.update().catch(() => {}); };
       checkForUpdate();
       setInterval(checkForUpdate, 60 * 1000);
