@@ -1,6 +1,6 @@
 /* نادي أجيال الفريحيين الرياضي — Service Worker (PWA) */
 /* Bump this version on every release so old caches are deleted. */
-const CACHE = "cafs-v9-2026-12-17";
+const CACHE = "cafs-v10-2026-12-17";
 const APP_SHELL = [
   "./",
   "./index.html",

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest?v=9">
+<link rel="manifest" href="manifest.webmanifest?v=10">
 <meta name="theme-color" content="#041e4d">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -506,8 +506,8 @@ header{top:env(safe-area-inset-top);padding-top:5px}
 <label class="pay-check"><input type="checkbox" data-pay-check="monthly"><span class="pay-check-label">⚽ الاشتراك الشهري</span><input class="pay-check-amount" id="payAmountMonthly" type="number" min="0" step="0.01" inputmode="decimal"><span class="pay-check-unit">درهم</span></label>
 <label class="pay-check"><input type="checkbox" data-pay-check="joining"><span class="pay-check-label">🤝 الانخراط</span><input class="pay-check-amount" id="payAmountJoining" type="number" min="0" step="0.01" inputmode="decimal"><span class="pay-check-unit">درهم</span></label>
 <label class="pay-check"><input type="checkbox" data-pay-check="kit"><span class="pay-check-label">👕 البدلة</span><input class="pay-check-amount" id="payAmountKit" type="number" min="0" step="0.01" inputmode="decimal"><span class="pay-check-unit">درهم</span></label>
-<label class="pay-check"><input type="checkbox" data-pay-check="tracksuit_small"><span class="pay-check-label">🧥 التندار — الصغار</span><input class="pay-check-amount" id="payAmountTracksuitSmall" type="number" min="0" step="0.01" inputmode="decimal"><span class="pay-check-unit">درهم</span></label>
-<label class="pay-check"><input type="checkbox" data-pay-check="tracksuit_big"><span class="pay-check-label">🧥 التندار — الكبار</span><input class="pay-check-amount" id="payAmountTracksuitBig" type="number" min="0" step="0.01" inputmode="decimal"><span class="pay-check-unit">درهم</span></label>
+<label class="pay-check"><input type="checkbox" data-pay-check="tracksuit_small"><span class="pay-check-label">🧥 لباس التدريب — الصغار</span><input class="pay-check-amount" id="payAmountTracksuitSmall" type="number" min="0" step="0.01" inputmode="decimal"><span class="pay-check-unit">درهم</span></label>
+<label class="pay-check"><input type="checkbox" data-pay-check="tracksuit_big"><span class="pay-check-label">🧥 لباس التدريب — الكبار</span><input class="pay-check-amount" id="payAmountTracksuitBig" type="number" min="0" step="0.01" inputmode="decimal"><span class="pay-check-unit">درهم</span></label>
 </div>
 <div id="payTotal">المجموع: 0 درهم</div>
 <div class="field"><label>نهار الأداء</label><input id="payDate" type="date" required></div>
@@ -580,8 +580,8 @@ header{top:env(safe-area-inset-top);padding-top:5px}
 <div class="field"><label>الشهر (درهم)</label><input id="sMonthly" type="number" min="0" step="0.01" value="100" placeholder="ضبط المبلغ"></div>
 <div class="field"><label>واجب الانخراط (درهم)</label><input id="sJoining" type="number" min="0" step="0.01" value="50" placeholder="ضبط المبلغ"></div>
 <div class="field"><label>البدلة (درهم)</label><input id="sKit" type="number" min="0" step="0.01" value="220" placeholder="220"></div>
-<div class="field"><label>التندار — الصغار (درهم)</label><input id="sTracksuitSmall" type="number" min="0" step="0.01" value="250" placeholder="250"></div>
-<div class="field"><label>التندار — الكبار (درهم)</label><input id="sTracksuitBig" type="number" min="0" step="0.01" value="280" placeholder="280"></div>
+<div class="field"><label>لباس التدريب — الصغار (درهم)</label><input id="sTracksuitSmall" type="number" min="0" step="0.01" value="250" placeholder="250"></div>
+<div class="field"><label>لباس التدريب — الكبار (درهم)</label><input id="sTracksuitBig" type="number" min="0" step="0.01" value="280" placeholder="280"></div>
 <div class="field"><label>الموسم</label><input id="sSeason" placeholder="2026-2027"></div>
 <div class="field"><label>نهار الاستحقاق الشهري</label><input id="sDueDay" type="number" min="1" max="28" value="1"></div>
 <button class="btn primary big" type="submit">💾 حفظ الإعدادات</button>
@@ -602,7 +602,7 @@ header{top:env(safe-area-inset-top);padding-top:5px}
 </main>
 </div>
 
-<script src="config.js?v=9"></script>
+<script src="config.js?v=10"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -701,7 +701,7 @@ function paymentFor(playerId,type,period){
   return state.payments.find(p=>p.player_id===playerId&&p.type===type&&p.period===period);
 }
 function payTypeLabel(type){
-  return {monthly:"الاشتراك الشهري",joining:"🤝 الانخراط",kit:"👕 البدلة",tracksuit_small:"🧥 التندار — الصغار",tracksuit_big:"🧥 التندار — الكبار"}[type]||type;
+  return {monthly:"الاشتراك الشهري",joining:"🤝 الانخراط",kit:"👕 البدلة",tracksuit_small:"🧥 لباس التدريب — الصغار",tracksuit_big:"🧥 لباس التدريب — الكبار"}[type]||type;
 }
 function joiningPeriod(){
   return state.settings.season||String(new Date().getFullYear());
@@ -918,7 +918,7 @@ function renderIncome(){
     card("مداخيل الاشتراكات",money(d.monthly.total),d.monthly.players+" لاعب")+
     card("مداخيل الانخراط",money(d.joining.total),d.joining.players+" لاعب")+
     card("مداخيل البدلة",money(d.kit.total),d.kit.players+" لاعب")+
-    card("مداخيل التندار",money(d.tracksuit.total),d.tracksuit.players+" لاعب")+
+    card("مداخيل لباس التدريب",money(d.tracksuit.total),d.tracksuit.players+" لاعب")+
     card("💵 مجموع المداخيل",money(d.total),"")+
     card("🧾 المصاريف",money(d.expensesTotal),"")+
     card("✅ شحال بقى",money(d.remaining),"المداخيل − المصاريف")+"</div>"+
@@ -1470,7 +1470,7 @@ async function downloadBackupCsv(){
   try{
     const attendance=await fetchAttendanceAll();
     const names=Object.fromEntries(state.players.map(p=>[p.id,p.full_name]));
-    const typeAr={monthly:"الاشتراك الشهري",joining:"الانخراط",kit:"البدلة",tracksuit_small:"التندار — الصغار",tracksuit_big:"التندار — الكبار"};
+    const typeAr={monthly:"الاشتراك الشهري",joining:"الانخراط",kit:"البدلة",tracksuit_small:"لباس التدريب — الصغار",tracksuit_big:"لباس التدريب — الكبار"};
     const lines=[];
     lines.push(csvRow(["نادي أجيال الفريحيين الرياضي — نسخة احتياطية",backupDate()]));
     lines.push("");
@@ -1562,7 +1562,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./sw.js?v=9", { updateViaCache: "none" });
+      const reg = await navigator.serviceWorker.register("./sw.js?v=10", { updateViaCache: "none" });
       const checkForUpdate = () => { reg.update().catch(() => {}); };
       checkForUpdate();
       setInterval(checkForUpdate, 60 * 1000);
