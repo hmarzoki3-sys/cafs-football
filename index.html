@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest?v=1">
+<meta name="theme-color" content="#041e4d">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="أجيال الفريحيين">
+<title>نادي أجيال الفريحيين الرياضي — C.A.F.S</title>
+<meta name="description" content="الموقع الرسمي ديال نادي أجيال الفريحيين الرياضي (C.A.F.S) - التسجيل، جدول التدريب والمباريات">
+<style>
+:root{--navy:#04122e;--navy2:#071c46;--blue:#0b4db3;--gold:#38bdf8;--gold2:#7dd3fc;--text:#f7f9ff;--muted:#b9c6e4;--line:rgba(56,189,248,.35)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--text);background:linear-gradient(180deg,#030b20,#050914 40%,#030b20)}
+a{color:inherit;text-decoration:none}.wrap{width:min(1180px,92%);margin:auto}
+.topbar{background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold));color:#03263f;text-align:center;font-weight:900;padding:8px 12px;font-size:.95rem}
+header{position:sticky;top:0;z-index:50;background:rgba(3,11,32,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;font-size:1.15rem}
+.brand img{width:56px;height:56px;object-fit:cover;border-radius:50%;border:2px solid var(--gold)}
+.brand small{display:block;color:var(--gold2);letter-spacing:3px;font-size:.72rem}
+.links{display:flex;gap:8px;align-items:center}
+.links a{padding:11px 18px;border-radius:999px;font-weight:800;color:var(--muted)}
+.links a:hover{color:#fff}.links a.active{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#03263f}
+.links a.cta{border:2px solid var(--gold);color:var(--gold2)}
+#menuBtn{width:58px;height:58px;border-radius:16px;border:2px solid var(--gold);background:linear-gradient(135deg,var(--gold2),var(--gold));color:#03263f;font-size:2rem;font-weight:900;cursor:pointer;flex:0 0 auto}
+
+/* ===== القائمة بحال الكبار: زرقاء كاملة الشاشة ===== */
+.royal-menu{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;background:linear-gradient(160deg,#0284c7 0%,#075985 45%,#082f49 100%);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));overflow:auto}
+.royal-menu.open{display:flex;animation:menuIn .25s ease}
+@keyframes menuIn{from{opacity:0}to{opacity:1}}
+.royal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 2px 22px;border-bottom:1px solid rgba(255,255,255,.22)}
+.royal-head b{font-size:1.55rem;font-weight:900}
+.royal-close{width:58px;height:58px;border:0;background:transparent;color:#fff;font-size:2.1rem;line-height:1;cursor:pointer;border-radius:50%}
+.royal-close:active{background:rgba(255,255,255,.15)}
+.royal-items{display:flex;flex-direction:column;gap:6px;padding:26px 0 10px}
+.royal-item{display:flex;align-items:center;gap:16px;width:100%;min-height:76px;padding:14px 22px;border:0;border-radius:22px;background:transparent;color:#fff;font:inherit;font-size:1.45rem;font-weight:800;text-align:start;cursor:pointer;text-decoration:none}
+.royal-item .ric{font-size:1.9rem;line-height:1}
+.royal-item .chev{margin-inline-start:auto;font-size:1.7rem;font-weight:400;opacity:.95}
+.royal-item.active{background:rgba(140,170,255,.34);color:#7dd3fc}
+.royal-item.active .chev{color:#7dd3fc}
+.royal-item:active{background:rgba(140,170,255,.28)}
+.royal-foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.22);padding-top:20px}
+.royal-foot b{font-size:1.25rem}
+.royal-social{display:flex;gap:12px;margin-top:14px}
+.royal-social a,.royal-social button{display:inline-flex;align-items:center;justify-content:center;min-width:62px;height:62px;padding:0 16px;border-radius:16px;background:rgba(140,170,255,.30);color:#fff;font-size:1.6rem;border:0;cursor:pointer;text-decoration:none;font-family:inherit;font-weight:900}
+.hero{position:relative;text-align:center;padding:64px 0 44px;overflow:hidden}
+.hero:before{content:"C.A.F.S";position:absolute;inset:auto 0 6px;font-size:clamp(4rem,15vw,11rem);font-weight:900;letter-spacing:8px;color:rgba(255,255,255,.045);pointer-events:none}
+.eyebrow{display:inline-block;border:1px solid var(--line);color:var(--gold2);border-radius:999px;padding:7px 18px;font-weight:900;background:rgba(56,189,248,.08)}
+.hero .logo{width:min(300px,72vw);aspect-ratio:1;object-fit:cover;border-radius:50%;border:4px solid var(--gold);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 12px rgba(56,189,248,.08);margin-top:26px}
+h1{font-size:clamp(2.3rem,7vw,4.6rem);line-height:1.12;margin:26px 0 10px;font-weight:900}
+.gold{color:var(--gold2)}
+.lead{color:var(--muted);font-size:1.2rem;line-height:1.95;max-width:780px;margin:0 auto}
+.btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:16px 32px;border-radius:999px;font-weight:900;font-size:1.12rem;border:2px solid var(--gold);cursor:pointer;font-family:inherit}
+.btn.primary{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#03263f;box-shadow:0 14px 34px rgba(56,189,248,.28)}
+.btn.ghost{color:var(--gold2);background:rgba(255,255,255,.03)}
+.btn:active{transform:scale(.98)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:44px 0 6px}
+.stat-card{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:20px;padding:20px 10px;text-align:center}
+.stat-card b{display:block;font-size:1.7rem;color:var(--gold2)}
+.stat-card span{color:var(--muted);font-weight:800}
+section{padding:46px 0}
+.kicker{color:var(--gold2);font-weight:900;letter-spacing:1px}
+h2{font-size:clamp(1.9rem,5vw,2.8rem);margin:6px 0 22px;font-weight:900}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:24px;padding:26px}
+.card .ico{font-size:2.2rem}.card h3{margin:10px 0 8px;color:var(--gold2);font-size:1.3rem}
+.card p,.muted{color:var(--muted);line-height:1.95;font-size:1.05rem}
+.cat{text-align:center}.cat b{display:block;font-size:1.6rem;color:#fff;margin:8px 0 4px}.cat span{color:var(--gold2);font-weight:900}
+.jersey-wrap{display:grid;grid-template-columns:1fr 1.2fr;gap:28px;align-items:center}
+.jersey{width:100%;border-radius:28px;border:1px solid var(--line);display:block;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.coach-wrap{display:grid;grid-template-columns:1fr 1.2fr;gap:28px;align-items:center;background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:28px;padding:28px}
+.coach-photo{width:100%;max-width:380px;aspect-ratio:4/5;object-fit:cover;border-radius:24px;border:3px solid var(--gold);display:block;margin:auto;box-shadow:0 24px 60px rgba(0,0,0,.5);background:linear-gradient(160deg,#0284c7,#082f49)}
+.coach-name{font-size:clamp(1.6rem,4vw,2.2rem);font-weight:900;color:#fff;margin:4px 0 8px}
+.coach-role{display:inline-block;border:1px solid var(--line);color:var(--gold2);border-radius:999px;padding:6px 16px;font-weight:900;background:rgba(56,189,248,.08)}
+@media(max-width:760px){.coach-wrap{grid-template-columns:1fr;text-align:center}.coach-photo{max-width:300px}}
+table{width:100%;border-collapse:collapse;overflow:hidden;border-radius:20px;background:#0c1730;border:1px solid var(--line)}
+th,td{padding:16px;text-align:right;border-bottom:1px solid rgba(255,255,255,.08);font-size:1.05rem}th{color:var(--gold2);background:rgba(56,189,248,.08)}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:26px;padding:28px}
+.field{display:flex;flex-direction:column;gap:8px}label{font-weight:900;color:var(--gold2);font-size:1.05rem}
+input,select{width:100%;min-height:58px;padding:14px 16px;border-radius:15px;border:1px solid rgba(255,255,255,.22);background:#08142e;color:var(--text);font:inherit;font-size:1.1rem}
+.full{grid-column:1/-1}button{cursor:pointer}
+.view{display:none}.view.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:36px 0 44px;color:var(--muted);text-align:center;line-height:2;background:rgba(255,255,255,.02)}
+footer .flogo{width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+/* ===== الأثمنة ===== */
+#pricesSection{scroll-margin-top:104px}
+.prices-intro{max-width:760px;margin:-8px 0 24px}
+.prices-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.price-card{position:relative;overflow:hidden;text-align:center;background:linear-gradient(180deg,rgba(11,77,179,.32),rgba(255,255,255,.025));border:1px solid var(--line);border-radius:26px;padding:30px 20px 26px;box-shadow:0 20px 48px rgba(0,0,0,.28)}
+.price-card:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold))}
+.price-card.featured{background:linear-gradient(165deg,rgba(56,189,248,.20),rgba(11,77,179,.34) 58%,rgba(255,255,255,.025));border-color:rgba(125,211,252,.72)}
+.price-ico{font-size:2.35rem;line-height:1}
+.price-card h3{margin:12px 0 4px;color:#fff;font-size:1.35rem}
+.price-amount{display:flex;align-items:baseline;justify-content:center;gap:7px;margin:14px 0 4px;color:var(--gold2);font-weight:900}
+.price-amount b{font-size:clamp(2.6rem,7vw,3.7rem);line-height:1}
+.price-amount span{font-size:1.05rem}
+.price-note{color:var(--muted);line-height:1.8;margin:6px 0 0}
+.prices-total{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:18px;padding:22px 26px;border-radius:24px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#03263f;box-shadow:0 18px 42px rgba(56,189,248,.24)}
+.prices-total b{font-size:clamp(1.25rem,4vw,1.7rem)}
+.prices-total span{font-weight:800}
+.prices-total .total-amount{font-size:clamp(2rem,6vw,3rem);font-weight:900;white-space:nowrap}
+.reg-prices{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 20px;padding:18px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(180deg,rgba(56,189,248,.10),rgba(11,77,179,.16))}
+.reg-prices b{flex:1 0 100%;color:var(--gold2);font-size:1.12rem}
+.reg-price{flex:1 1 150px;text-align:center;padding:13px 10px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(3,11,32,.42);font-weight:800;color:var(--muted)}
+.reg-price strong{display:block;color:#fff;font-size:1.28rem;margin-top:2px}
+.reg-prices .reg-total{flex:1 0 100%;text-align:center;color:#03263f;background:linear-gradient(135deg,var(--gold2),var(--gold));border-radius:14px;padding:12px;font-weight:900}
+.pay-note{margin-top:12px;padding:13px 16px;border:1px solid rgba(96,165,250,.55);border-radius:18px;background:linear-gradient(135deg,rgba(11,77,179,.38),rgba(56,189,248,.14));color:#eaf2ff;font-size:.98rem;font-weight:800;line-height:1.75;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.20)}
+.reg-pay-note{flex:1 0 100%;text-align:center;color:#eaf2ff;background:rgba(11,77,179,.34);border:1px solid rgba(96,165,250,.45);border-radius:14px;padding:10px 12px;font-weight:800;font-size:.95rem;line-height:1.65}
+@media(max-width:760px){.prices-grid{grid-template-columns:1fr}.price-card{padding:26px 18px 22px}.prices-total{justify-content:center;text-align:center}.reg-price{flex-basis:calc(50% - 5px)}}
+@media(max-width:760px){.links{display:none}.stats{grid-template-columns:1fr 1fr}.jersey-wrap{grid-template-columns:1fr}.hero{padding-top:42px}form{padding:20px}}
+
+/* ===== نسخة مدمجة: كتابة ومسافات أصغر شوية ===== */
+html{font-size:15px}
+body{font-size:.97rem;line-height:1.55}
+.wrap{width:min(1120px,94%)}
+.topbar{padding:6px 10px;font-size:.86rem}
+.nav{gap:10px;padding:8px 0}
+.brand{gap:9px;font-size:1rem}
+.brand img{width:46px;height:46px}
+.brand small{letter-spacing:2px;font-size:.66rem}
+.links{gap:5px}
+.links a{padding:9px 14px}
+#menuBtn{width:50px;height:50px;border-radius:14px;font-size:1.65rem}
+.royal-menu{padding:calc(8px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom))}
+.royal-head{padding:10px 2px 16px}
+.royal-head b{font-size:1.3rem}
+.royal-close{width:50px;height:50px;font-size:1.8rem}
+.royal-items{gap:4px;padding:18px 0 8px}
+.royal-item{gap:12px;min-height:58px;padding:10px 16px;border-radius:18px;font-size:1.18rem}
+.royal-item .ric{font-size:1.5rem}
+.royal-item .chev{font-size:1.35rem}
+.royal-foot{padding-top:14px}
+.royal-foot b{font-size:1.05rem}
+.royal-social{gap:10px;margin-top:10px}
+.royal-social a,.royal-social button{min-width:52px;height:52px;padding:0 13px;border-radius:14px;font-size:1.3rem}
+.hero{padding:40px 0 30px}
+.hero:before{font-size:clamp(3.2rem,12vw,8.5rem);letter-spacing:6px}
+.eyebrow{padding:5px 14px;font-size:.9rem}
+.hero .logo{width:min(240px,64vw);border-width:3px;margin-top:18px}
+h1{font-size:clamp(1.9rem,6vw,3.7rem);line-height:1.14;margin:18px 0 8px}
+.lead{font-size:1.02rem;line-height:1.75;max-width:720px}
+.btns{gap:10px;margin-top:22px}
+.btn{min-height:48px;padding:12px 24px;font-size:1rem}
+.stats{gap:10px;margin:30px 0 4px}
+.stat-card{border-radius:17px;padding:14px 8px}
+.stat-card b{font-size:1.4rem}
+.stat-card span{font-size:.92rem}
+section{padding:34px 0}
+.kicker{font-size:.92rem}
+h2{font-size:clamp(1.55rem,4.2vw,2.25rem);margin:4px 0 16px}
+.grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{border-radius:20px;padding:19px}
+.card .ico{font-size:1.8rem}
+.card h3{margin:8px 0 6px;font-size:1.12rem}
+.card p,.muted{line-height:1.75;font-size:.96rem}
+.cat b{font-size:1.35rem;margin:6px 0 3px}
+.jersey-wrap,.coach-wrap{gap:20px}
+.jersey{border-radius:22px}
+.coach-wrap{border-radius:22px;padding:20px}
+.coach-photo{max-width:320px;border-radius:20px}
+.coach-name{font-size:clamp(1.35rem,3.4vw,1.85rem);margin:3px 0 6px}
+.coach-role{padding:5px 13px;font-size:.92rem}
+table{border-radius:16px}
+th,td{padding:11px 12px;font-size:.95rem}
+form{grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;border-radius:22px;padding:20px}
+.field{gap:6px}
+label{font-size:.95rem}
+input,select{min-height:50px;padding:10px 13px;border-radius:13px;font-size:1rem}
+footer{margin-top:22px;padding:26px 0 32px;line-height:1.8}
+footer .flogo{width:62px;height:62px}
+#pricesSection{scroll-margin-top:88px}
+.prices-intro{margin:-4px 0 18px}
+.prices-grid{gap:12px}
+.price-card{border-radius:21px;padding:22px 16px 19px}
+.price-ico{font-size:1.9rem}
+.price-card h3{margin:9px 0 3px;font-size:1.15rem}
+.price-amount{gap:6px;margin:10px 0 3px}
+.price-amount b{font-size:clamp(2.1rem,6vw,3rem)}
+.price-amount span{font-size:.95rem}
+.price-note{line-height:1.65;margin-top:4px}
+.prices-total{gap:12px;margin-top:14px;padding:17px 20px;border-radius:20px}
+.prices-total b{font-size:clamp(1.1rem,3.4vw,1.45rem)}
+.prices-total .total-amount{font-size:clamp(1.65rem,5vw,2.4rem)}
+.reg-prices{gap:8px;margin:14px 0 16px;padding:14px;border-radius:18px}
+.reg-prices b{font-size:1rem}
+.reg-price{flex-basis:140px;padding:10px 8px;border-radius:14px}
+.reg-price strong{font-size:1.12rem}
+.reg-prices .reg-total{padding:10px;border-radius:12px}
+@media(max-width:760px){
+  .hero{padding-top:30px}
+  .coach-photo{max-width:260px}
+  form{padding:16px}
+  .price-card{padding:20px 15px 17px}
+  .reg-price{flex-basis:calc(50% - 4px)}
+}
+
+/* ===== تصغير إضافي: كتابة أصغر، محتوى أكثر فالشاشة ===== */
+html{font-size:14px}
+body{font-size:.96rem;line-height:1.5}
+.topbar{padding:5px 9px;font-size:.82rem}
+.brand{gap:8px;font-size:.95rem}.brand img{width:40px;height:40px}.brand small{font-size:.62rem}
+.royal-items{gap:3px;padding:12px 0 6px}
+.royal-item{gap:10px;min-height:52px;padding:8px 14px;border-radius:15px;font-size:1.05rem}
+.royal-item .ric{font-size:1.3rem}.royal-item .chev{font-size:1.2rem}
+.hero{padding:30px 0 24px}
+.hero:before{font-size:clamp(2.6rem,10vw,7rem)}
+.hero .logo{width:min(190px,58vw);margin-top:14px}
+h1{font-size:clamp(1.7rem,5.4vw,3rem);margin:14px 0 7px}
+.btns{gap:9px;margin-top:18px}
+.btn{min-height:44px;padding:10px 20px;font-size:.96rem}
+section{padding-top:26px!important;padding-bottom:26px!important}
+h2{font-size:clamp(1.4rem,3.8vw,1.9rem);margin:3px 0 13px}
+.card{border-radius:17px;padding:15px}
+.card .ico{font-size:1.55rem}.card h3{margin:7px 0 5px;font-size:1.05rem}
+.card p,.muted{line-height:1.65;font-size:.93rem}
+.coach-wrap{border-radius:19px;padding:16px;gap:20px}
+.coach-photo{max-width:260px;border-radius:17px}
+.coach-name{font-size:clamp(1.25rem,3vw,1.6rem)}
+.coach-role{padding:4px 11px;font-size:.88rem}
+.prices-intro{margin:-3px 0 14px}
+.prices-grid{gap:10px}
+.price-card{border-radius:18px;padding:18px 14px 16px}
+.price-ico{font-size:1.65rem}.price-card h3{margin:8px 0 3px;font-size:1.08rem}
+.price-amount{margin:8px 0 2px}.price-amount b{font-size:clamp(1.9rem,5.4vw,2.5rem)}.price-amount span{font-size:.9rem}
+.price-note{line-height:1.55}
+.prices-total{gap:10px;margin-top:12px;padding:14px 17px;border-radius:17px}
+.prices-total b{font-size:clamp(1.02rem,3vw,1.3rem)}
+.prices-total .total-amount{font-size:clamp(1.5rem,4.6vw,2.1rem)}
+.version{display:none}
+@media(max-width:640px){.hero{padding-top:24px}.coach-photo{max-width:230px}.price-card{padding:16px 13px 15px}}
+
+/* ===== تثبيت التطبيق (PWA) ===== */
+#installBanner{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:150;display:none;align-items:center;gap:10px;background:rgba(6,18,46,.97);border:1.5px solid var(--gold);border-radius:16px;padding:10px 12px;box-shadow:0 14px 40px rgba(0,0,0,.55);font-size:.92rem}
+#installBanner.show{display:flex}
+#installBanner img{width:40px;height:40px;border-radius:10px;flex:0 0 auto}
+#installText{flex:1;line-height:1.5;font-weight:700}
+#installText small{display:block;color:var(--muted);font-weight:600}
+#installBtn{flex:0 0 auto;min-height:42px;padding:8px 16px;border-radius:999px;border:0;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#03263f;font:inherit;font-weight:900;cursor:pointer}
+#installClose{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:1.05rem;cursor:pointer}
+
+/* ===== صفحة ثابتة: ما كتحركش على الجنب ===== */
+html,body{width:100%;max-width:100vw;overflow-x:hidden;overflow-x:clip;position:relative}
+body{overscroll-behavior-x:none;touch-action:pan-y}
+img,video,svg,canvas,table{max-width:100%}
+img,video{height:auto}
+*{min-width:0}
+p,span,div,a,li,td,th,label,button,input,select,textarea{overflow-wrap:anywhere}
+table{display:block;overflow-x:auto}
+.hero{overflow:hidden}
+.hero:before{max-width:100vw;overflow:hidden;white-space:nowrap}
+.wrap,.container,main,section,header,footer,.card,.player{max-width:100%}
+.chips,.row,.actions,.badges{flex-wrap:wrap}
+input,select,textarea{max-width:100%}
+
+/* ===== تصغير معتدل v21 ===== */
+html{font-size:13px}
+body{font-size:1rem;line-height:1.45}
+.wrap{width:min(1120px,94%)}
+.topbar{padding:4px 8px;font-size:.82rem}
+.nav{gap:8px;padding:6px 0}
+.brand{gap:7px;font-size:.98rem}
+.brand img{width:36px;height:36px}
+.brand small{font-size:.62rem;letter-spacing:1.5px}
+#menuBtn{width:42px;height:42px;border-radius:12px;font-size:1.4rem}
+.links a{padding:7px 11px}
+.royal-menu{padding:calc(5px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom))}
+.royal-head{padding:6px 2px 9px}.royal-head b{font-size:1rem}
+.royal-close{width:38px;height:38px;font-size:1.35rem}
+.royal-items{gap:2px;padding:9px 0 5px}
+.royal-item{gap:8px;height:44px;min-height:44px;padding:6px 12px;border-radius:12px;font-size:.95rem}
+.royal-item .ric{font-size:1.1rem}.royal-item .chev{font-size:1rem}
+.royal-foot{padding-top:10px}.royal-foot b{font-size:.9rem}
+.royal-social{gap:8px;margin-top:7px}
+.royal-social a,.royal-social button{min-width:40px;height:40px;padding:0 9px;border-radius:10px;font-size:1rem}
+.hero{padding:24px 0 20px}
+.hero:before{font-size:clamp(2.2rem,9vw,6rem)}
+.eyebrow{padding:4px 11px;font-size:.88rem}
+.hero .logo{width:min(160px,52vw);margin-top:12px}
+h1{font-size:clamp(1.65rem,5.2vw,2.4rem);line-height:1.15;margin:12px 0 6px}
+.lead{font-size:.98rem;line-height:1.6}
+.btns{gap:8px;margin-top:15px}
+.btn{min-height:40px;padding:8px 17px;font-size:.94rem}
+.stats{gap:8px;margin:22px 0 2px}
+.stat-card{border-radius:14px;padding:10px 7px}
+.stat-card b{font-size:1.2rem}.stat-card span{font-size:.88rem}
+section{padding-top:20px!important;padding-bottom:20px!important}
+.kicker{font-size:.88rem}
+h2{font-size:clamp(1.3rem,4vw,1.6rem);margin:3px 0 11px;line-height:1.3}
+.grid{gap:10px}
+.card{border-radius:15px;padding:13px}
+.card .ico{font-size:1.4rem}.card h3{margin:6px 0 4px;font-size:1rem}
+.card p,.muted{line-height:1.6;font-size:.94rem}
+.cat b{font-size:1.15rem}
+.jersey-wrap,.coach-wrap{gap:16px}
+.jersey{border-radius:17px}
+.coach-wrap{border-radius:17px;padding:14px}
+.coach-photo{max-width:230px;border-radius:15px}
+.coach-name{font-size:clamp(1.15rem,3vw,1.45rem)}
+.coach-role{padding:4px 10px;font-size:.86rem}
+th,td{padding:8px 9px;font-size:.92rem}
+form{gap:10px;border-radius:17px;padding:15px}
+.field{gap:4px}label{font-size:.9rem}
+input,select{min-height:42px;padding:8px 10px;border-radius:11px;font-size:.95rem}
+footer{margin-top:18px;padding:20px 0 26px;line-height:1.65}
+footer .flogo{width:52px;height:52px}
+.price-card{border-radius:16px;padding:15px 12px 14px}
+.price-ico{font-size:1.45rem}.price-card h3{font-size:1.02rem;margin:7px 0 2px}
+.price-amount b{font-size:clamp(1.7rem,5vw,2.2rem)}
+.prices-total{padding:12px 15px;border-radius:15px;margin-top:10px}
+.prices-total .total-amount{font-size:clamp(1.35rem,4.2vw,1.9rem)}
+.reg-prices{gap:7px;margin:11px 0 13px;padding:11px;border-radius:15px}
+.reg-price{padding:8px 7px;border-radius:12px}
+.pay-note{margin-top:9px;padding:10px 12px;border-radius:14px;font-size:.94rem;line-height:1.6}
+#installBanner{padding:8px 10px;font-size:.88rem}
+#installBanner img{width:34px;height:34px}
+@media(max-width:760px){.hero{padding-top:22px}.coach-photo{max-width:220px}form{padding:14px}.price-card{padding:15px 12px 14px}}
+
+/* ===== بلاصة الكاميرا والساعة (iPhone safe area) v24 ===== */
+body{padding-top:env(safe-area-inset-top)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#030b20;z-index:49;pointer-events:none}
+header{top:env(safe-area-inset-top)}
+
+.prices-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+@media(max-width:760px){.prices-grid{grid-template-columns:1fr 1fr}}
+</style>
+<script>if(/type=(recovery|invite)/.test(location.hash))location.replace("admin.html"+location.hash);</script>
+</head>
+<body>
+<div class="topbar">⚽ التسجيل مفتوح — مرحبا بجميع اللاعبين · نسخة معاينة</div>
+<div id="installBanner" role="region" aria-label="تثبيت التطبيق">
+<img src="icons/icon-192.png" alt="">
+<div id="installText">📲 ثبّت تطبيق أجيال الفريحيين فتيليفونك<small id="installHint">يولي عندك بحال أي تطبيق، بلا ما تدخل للمتصفح</small></div>
+<button id="installBtn" type="button">ثبّت التطبيق</button>
+<button id="installClose" type="button" aria-label="سد">✕</button>
+</div>
+<header><div class="wrap nav">
+<a class="brand" href="#home"><img src="assets/logo.jpg" alt="شعار نادي أجيال الفريحيين الرياضي"><span>نادي أجيال الفريحيين الرياضي<small>C.A.F.S</small></span></a>
+<nav class="links" aria-label="قائمة الموقع"><a href="#home" data-nav="home">🏠 الرئيسية</a><a href="#register" data-nav="register">📝 التسجيل</a><a href="#schedule" data-nav="schedule">📅 التدريب والمباريات</a><a href="#contact" data-nav="contact">📞 اتصل بنا</a><a class="cta" href="#register">سجّل دابا</a></nav>
+<button id="menuBtn" type="button" aria-label="افتح القائمة" aria-expanded="false">☰</button>
+</div></header>
+<div class="royal-menu" id="mobileMenu" role="dialog" aria-modal="true" aria-label="قائمة الموقع" aria-hidden="true">
+<div class="royal-head"><b>القائمة</b><button class="royal-close" id="closeMenuBtn" type="button" aria-label="سد القائمة">✕</button></div>
+<nav class="royal-items" aria-label="قائمة الموقع">
+<a class="royal-item active" href="#home" data-nav="home" data-menu="home"><span class="ric">🏠</span><span>الرئيسية</span></a>
+<a class="royal-item" href="#register" data-nav="register" data-menu="register"><span class="ric">📝</span><span>التسجيل</span><span class="chev">⌄</span></a>
+<a class="royal-item" href="#home" data-nav="home" data-menu="categories" data-scroll="categoriesSection"><span class="ric">👥</span><span>الفئات</span><span class="chev">⌄</span></a>
+<a class="royal-item" href="#home" data-nav="home" data-menu="jersey" data-scroll="jerseySection"><span class="ric">🦁</span><span>هوية النادي</span><span class="chev">⌄</span></a>
+<a class="royal-item" href="#home" data-nav="home" data-menu="prices" data-scroll="pricesSection"><span class="ric">💰</span><span>الأثمنة</span><span class="chev">⌄</span></a>
+<a class="royal-item" href="#schedule" data-nav="schedule" data-menu="schedule"><span class="ric">📅</span><span>التدريب والمباريات</span><span class="chev">⌄</span></a>
+<a class="royal-item" href="#contact" data-nav="contact" data-menu="contact"><span class="ric">📞</span><span>اتصل بنا</span></a>
+<a class="royal-item" href="admin.html" data-menu="admin"><span class="ric">🔐</span><span>الإدارة</span></a>
+</nav>
+<div class="royal-foot"><b>تابعنا</b><div class="royal-social">
+<a href="https://wa.me/212669731459" target="_blank" rel="noopener" aria-label="واتساب">💬</a>
+<a href="tel:+212669731459" aria-label="التيليفون">📞</a>
+</div></div>
+</div>
+
+<main class="wrap">
+<div id="view-home" class="view active">
+<div class="hero">
+<span class="eyebrow">🏆 الموقع الرسمي ديال الجمعية</span><br>
+<img class="logo" src="assets/logo.jpg" alt="شعار نادي أجيال الفريحيين الرياضي">
+<h1>نادي أجيال <span class="gold">الفريحيين</span> الرياضي</h1>
+<p class="lead">كرة القدم تجمعنا… والقيم تصنعنا. نادي رياضي وتربوي لتكوين اللاعبين، احترام قواعد اللعب، والخدمة بروح الفريق.</p>
+<div class="btns"><a class="btn primary" href="#register">📝 تسجّل دابا</a><a class="btn ghost" href="#schedule">📅 شوف الجدول</a></div>
+<div class="stats"><div class="stat-card"><b>4</b><span>فئات عمرية</span></div><div class="stat-card"><b>⚽</b><span>حصص تدريب</span></div><div class="stat-card"><b>🏆</b><span>مباريات</span></div><div class="stat-card"><b>2026</b><span>الموسم</span></div></div>
+</div>
+
+<section id="about"><span class="kicker">علاش تختارنا؟</span><h2>علاش أجيال الفريحيين؟</h2><div class="grid">
+<div class="card"><div class="ico">⚽</div><h3>تكوين كروي</h3><p>حصص تدريب منتظمة وتطوير المهارات الفردية والجماعية حسب الفئة العمرية.</p></div>
+<div class="card"><div class="ico">🤝</div><h3>قيم وانضباط</h3><p>الاحترام، الصبر، الالتزام بالوقت، واللعب النظيف داخل الملعب وخارجو.</p></div>
+<div class="card"><div class="ico">🏆</div><h3>مباريات وتحديات</h3><p>مباريات ودية ومنافسات باش اللاعبين يكتاسبو التجربة والثقة.</p></div>
+<div class="card"><div class="ico">👥</div><h3>فئات عمرية</h3><p>الصغار، الفتيان، الشباب والكبار، وكل فئة عندها برنامج مناسب ليها.</p></div>
+</div></section>
+
+<section id="categoriesSection"><span class="kicker">الفئات</span><h2>الفئات العمرية</h2><div class="grid"><div class="card cat"><div class="ico">🌱</div><b>الصغار</b><span>البداية والمتعة</span><p>أول خطوات في كرة القدم باللعب والتعلم.</p></div><div class="card cat"><div class="ico">⚡</div><b>الفتيان</b><span>المهارة والسرعة</span><p>تطوير التقنية واللعب الجماعي.</p></div><div class="card cat"><div class="ico">🔥</div><b>الشباب</b><span>القوة والمنافسة</span><p>تدريب جدي ومباريات قوية.</p></div><div class="card cat"><div class="ico">🏆</div><b>الكبار</b><span>الخبرة والقيادة</span><p>روح الفريق والقدوة للصغار.</p></div></div></section>
+<section id="jerseySection"><div class="jersey-wrap"><div><span class="kicker">الهوية ديالنا</span><h2>🦁 أجيال الفريحيين</h2><p class="muted">الأزرق السماوي والكحلي والأبيض… ألوان النادي. الأسد كيمثل القوة والشجاعة وروح الفريق ديال لاعبينا.</p><div class="btns" style="justify-content:flex-start"><a class="btn primary" href="#register">انضم للفريق ⚽</a></div></div><div><img class="jersey" src="assets/logo.jpg" alt="شعار نادي أجيال الفريحيين الرياضي" style="border-radius:50%;aspect-ratio:1;object-fit:cover"></div></div></section>
+
+
+<section id="pricesSection" aria-labelledby="pricesTitle"><span class="kicker">الانخراط والخلاص</span><h2 id="pricesTitle">💰 الأثمنة</h2>
+<p class="muted prices-intro">أثمنة واضحة من الأول، بلا مفاجآت. هادشي هو اللي كيخلّص كل لاعب في النادي:</p>
+<div class="prices-grid">
+<article class="price-card featured"><div class="price-ico">⚽</div><h3>الشهر</h3><div class="price-amount"><b>100</b><span>درهم / شهر</span></div><p class="price-note">الأداء الشهري ديال التدريب والمباريات.</p></article>
+<article class="price-card"><div class="price-ico">🤝</div><h3>واجب الانخراط</h3><div class="price-amount"><b>50</b><span>درهم</span></div><p class="price-note">حق الانخراط في النادي.</p></article>
+<article class="price-card"><div class="price-ico">👕</div><h3>البدلة</h3><div class="price-amount"><b>220</b><span>درهم</span></div><p class="price-note">بدلة الفريق الرسمية.</p></article>
+<article class="price-card"><div class="price-ico">🧥</div><h3>التندار — الصغار</h3><div class="price-amount"><b>250</b><span>درهم</span></div><p class="price-note">لباس التدريب (التندار) للصغار.</p></article>
+<article class="price-card"><div class="price-ico">🧥</div><h3>التندار — الكبار</h3><div class="price-amount"><b>280</b><span>درهم</span></div><p class="price-note">لباس التدريب (التندار) للكبار.</p></article>
+</div>
+<div class="prices-total"><div><b>الشهر 100 + الانخراط 50 + البدلة 220</b><br><span>والتندار 250 درهم للصغار / 280 درهم للكبار</span></div></div>
+<p class="pay-note">💙 ما عندكش المبلغ كامل دابا؟ ما كاين حتى مشكل! تقدر تخلّص بشوية بشوية، المهم ولدك يبدا ويلعب معانا ⚽</p>
+<div class="btns" style="justify-content:flex-start"><a class="btn primary" href="#register">📝 تسجّل دابا</a></div>
+</section>
+
+</div>
+
+<section id="view-schedule" class="view"><span class="kicker">الجدول الرسمي</span><h2>📅 التدريب والمباريات</h2>
+<p class="muted">هنا الأعضاء كيشوفو جدول حصص التدريب والمباريات. الإدارة هي اللي كتحدّث الجدول.</p>
+<table><thead><tr><th>النوع</th><th>الفئة</th><th>النهار والوقت</th><th>المكان</th></tr></thead>
+<tbody id="scheduleBody">
+<tr><td>حصة تدريب</td><td>جميع الفئات</td><td>سيتم الإعلان قريباً</td><td>سيتم الإعلان قريباً</td></tr>
+<tr><td>مباراة</td><td>جميع الفئات</td><td>سيتم الإعلان قريباً</td><td>سيتم الإعلان قريباً</td></tr>
+</tbody></table></section>
+
+<section id="view-register" class="view"><span class="kicker">انضم لينا</span><h2>📝 التسجيل</h2>
+<p class="muted" id="registerIntro">عمّر المعلومات وصيفط طلب التسجيل مباشرة للإدارة عبر واتساب.</p>
+<div class="reg-prices" aria-label="أثمنة التسجيل"><b>💰 الأثمنة قبل ما تسجّل:</b><div class="reg-price">الشهر<strong>100 درهم / شهر</strong></div><div class="reg-price">واجب الانخراط<strong>50 درهم</strong></div><div class="reg-price">البدلة<strong>220 درهم</strong></div><div class="reg-price">التندار — الصغار<strong>250 درهم</strong></div><div class="reg-price">التندار — الكبار<strong>280 درهم</strong></div><div class="reg-pay-note">💙 تقدر تخلّص بشوية بشوية، ما كاين حتى مشكل.</div></div>
+<form id="regForm">
+<div class="field"><label for="name">الاسم الكامل</label><input id="name" required autocomplete="name"></div>
+<div class="field"><label for="age">العمر</label><input id="age" type="number" min="4" max="60" required></div>
+<div class="field"><label for="category">الفئة</label><select id="category"><option>الصغار</option><option>الفتيان</option><option>الشباب</option><option>الكبار</option></select></div>
+<div class="field"><label for="guardian">اسم ولي الأمر</label><input id="guardian"></div>
+<div class="field"><label for="phone">نمرة ولي الأمر</label><input id="phone" type="tel" required autocomplete="tel"></div>
+<div class="full btns" style="justify-content:flex-start;margin-top:4px">
+<button class="btn primary" type="submit" id="submitBtn">صيفط التسجيل بواتساب</button>
+<button class="btn ghost" type="button" id="waBtn">واتساب</button>
+</div><p id="regStatus" class="muted" aria-live="polite"></p></form></section>
+
+<section id="view-contact" class="view"><span class="kicker">تواصل معانا</span><h2>📞 اتصل بنا</h2><div class="grid">
+<div class="card"><h3>📞 التيليفون / واتساب</h3><p><a href="tel:+212669731459" dir="ltr">0669731459</a></p></div>
+<div class="card"><h3>🔐 بلاصة الإدارة</h3><p><a href="admin.html">دخول الإدارة</a></p></div>
+</div></section>
+</main>
+<footer><img class="flogo" src="assets/logo.jpg" alt="شعار نادي أجيال الفريحيين الرياضي"><br><b style="color:#fff;font-size:1.02rem">نادي أجيال الفريحيين الرياضي</b><br>C.A.F.S — القوة، الانضباط، روح الفريق 🦁<br>📞 <a href="tel:+212669731459" dir="ltr">0669731459</a><br><a href="admin.html" style="opacity:.65;font-size:.92rem">🔐 بلاصة الإدارة</a><br>© 2026 نادي أجيال الفريحيين الرياضي</footer>
+<script src="config.js?v=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const $=id=>document.getElementById(id);
+const cfg=window.CAFS_SUPABASE||{};
+let db=null;try{if(cfg.url&&cfg.anonKey&&window.supabase)db=window.supabase.createClient(cfg.url,cfg.anonKey);}catch(e){db=null;}
+const VIEWS={home:"view-home",register:"view-register",schedule:"view-schedule",contact:"view-contact",about:"view-home",members:"view-schedule"};
+function showView(){
+ const key=(location.hash||"#home").slice(1);
+ const id=VIEWS[key]||"view-home";
+ const active=Object.keys(VIEWS).find(k=>VIEWS[k]===id&&["home","register","schedule","contact"].includes(k));
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));
+ document.querySelectorAll("[data-nav]").forEach(a=>{
+   const on=a.dataset.nav===active&&(!a.dataset.menu||a.dataset.menu===active);
+   a.classList.toggle("active",on);
+   if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
+ });
+ window.scrollTo({top:0});
+}
+window.addEventListener("hashchange",showView);
+const menuBtn=$("menuBtn"),mobileMenu=$("mobileMenu");
+function openMenu(){mobileMenu.classList.add("open");mobileMenu.setAttribute("aria-hidden","false");menuBtn.setAttribute("aria-expanded","true");document.body.style.overflow="hidden";}
+function closeMenu(){mobileMenu.classList.remove("open");mobileMenu.setAttribute("aria-hidden","true");menuBtn.setAttribute("aria-expanded","false");document.body.style.overflow="";}
+if(menuBtn&&mobileMenu){
+ menuBtn.addEventListener("click",openMenu);
+ $("closeMenuBtn").addEventListener("click",closeMenu);
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu();});
+ mobileMenu.querySelectorAll(".royal-item").forEach(a=>a.addEventListener("click",()=>{
+   closeMenu();
+   if(a.dataset.menu){
+     mobileMenu.querySelectorAll(".royal-item").forEach(x=>x.classList.toggle("active",x===a));
+   }
+   if(a.dataset.scroll){
+     setTimeout(()=>{const el=$(a.dataset.scroll);if(el)el.scrollIntoView({behavior:"smooth"});},60);
+   }
+ }));
+}
+showView();
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function requestText(){
+ return ["طلب تسجيل - نادي أجيال الفريحيين الرياضي",
+ "الاسم الكامل: "+$("name").value,
+ "العمر: "+$("age").value,
+ "الفئة: "+$("category").value,
+ "اسم ولي الأمر: "+($("guardian").value||"-"),
+ "نمرة ولي الأمر: "+$("phone").value].join("\n");
+}
+function openWhatsApp(){
+ window.open("https://wa.me/212669731459?text="+encodeURIComponent(requestText()),"_blank");
+}
+async function loadSchedule(){
+ if(!db)return;
+ try{
+ const since=new Date(Date.now()-86400000).toISOString();
+ const {data,error}=await db.from("schedule_events")
+   .select("type,title,category,starts_at,location,notes")
+   .eq("published",true).gte("starts_at",since)
+   .order("starts_at",{ascending:true}).limit(50);
+ if(error||!data||!data.length)return;
+ $("scheduleBody").innerHTML=data.map(e=>{
+   const when=new Intl.DateTimeFormat("ar-MA",{dateStyle:"full",timeStyle:"short"}).format(new Date(e.starts_at));
+   const label=(e.type==="match"?"🏆 مباراة":"⚽ حصة تدريب")+(e.title?" — "+e.title:"");
+   return "<tr><td>"+esc(label)+"</td><td>"+esc(e.category)+"</td><td>"+esc(when)+"</td><td>"+esc(e.location||"-")+(e.notes?"<br>"+esc(e.notes):"")+"</td></tr>";
+ }).join("");
+ }catch(e){/* الجدول الافتراضي كيبقى باين */}
+}
+if(db){
+ $("registerIntro").textContent="عمّر المعلومات وصيفط طلب التسجيل، وغادي يوصل مباشرة لبلاصة الإدارة ديال الجمعية.";
+ $("submitBtn").textContent="صيفط التسجيل";
+ loadSchedule();
+}
+$("regForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!db){$("regStatus").textContent="كنفتحو ليك واتساب باش يصيفط الطلب للإدارة مباشرة 📲";openWhatsApp();return;}
+ const btn=$("submitBtn");btn.disabled=true;$("regStatus").textContent="كنصيفطو التسجيل...";
+ const {error}=await db.from("registrations").insert({
+   full_name:$("name").value.trim(),
+   age:Number($("age").value),
+   category:$("category").value,
+   phone:$("phone").value.trim(),
+   guardian_name:$("guardian").value.trim()||null,
+   status:"pending"
+ });
+ btn.disabled=false;
+ if(error){
+   $("regStatus").textContent="ما قدرناش نصيفطو التسجيل دابا. جرّب واتساب ولا عاود من بعد.";
+   return;
+ }
+ e.target.reset();
+ $("regStatus").textContent="✅ وصل التسجيل ديالك للإدارة. شكراً، غادي يتواصلو معاك قريباً.";
+});
+$("waBtn").addEventListener("click",()=>{
+ if(!$("regForm").reportValidity())return;
+ openWhatsApp();
+});
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  // Auto-update: when a new version activates, reload once so the
+  // installed app never stays on an old version.
+  let refreshing = false;
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController || refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
+  window.addEventListener("load", async () => {
+    try {
+      const reg = await navigator.serviceWorker.register("./sw.js?v=1", { updateViaCache: "none" });
+      const checkForUpdate = () => { reg.update().catch(() => {}); };
+      checkForUpdate();
+      setInterval(checkForUpdate, 60 * 1000);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") checkForUpdate();
+      });
+      const activateWaiting = () => {
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          reg.waiting.postMessage({ type: "SKIP_WAITING" });
+        }
+      };
+      reg.addEventListener("updatefound", () => {
+        const installing = reg.installing;
+        if (!installing) return;
+        installing.addEventListener("statechange", () => {
+          if (installing.state === "installed") activateWaiting();
+        });
+      });
+      activateWaiting();
+    } catch (e) { /* PWA is optional; the site still works without it */ }
+  });
+}
+</script>
+<script>
+(function () {
+  var banner = document.getElementById("installBanner");
+  var btn = document.getElementById("installBtn");
+  var close = document.getElementById("installClose");
+  var hint = document.getElementById("installHint");
+  if (!banner || !btn || !close) return;
+  var KEY = "cafs-install-dismissed";
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (standalone) return;
+  try {
+    var dismissed = +localStorage.getItem(KEY) || 0;
+    if (Date.now() - dismissed < 14 * 24 * 60 * 60 * 1000) return;
+  } catch (e) {}
+  function hide(remember) {
+    banner.classList.remove("show");
+    if (remember) { try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} }
+  }
+  close.addEventListener("click", function () { hide(true); });
+  window.addEventListener("appinstalled", function () { hide(true); });
+
+  var deferred = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferred = e;
+    banner.classList.add("show");
+  });
+  btn.addEventListener("click", function () {
+    if (!deferred) { hide(true); return; }
+    deferred.prompt();
+    deferred.userChoice.then(function () { deferred = null; hide(true); });
+  });
+
+  // iPhone/iPad Safari has no install prompt: show short instructions instead.
+  var ua = navigator.userAgent || "";
+  var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+  if (isIOS && isSafari) {
+    hint.textContent = "من سفاري: اضغط على زر المشاركة ⬆️ ومن بعد «إضافة إلى الشاشة الرئيسية»";
+    btn.textContent = "فهمت";
+    setTimeout(function () { banner.classList.add("show"); }, 1200);
+  }
+})();
+</script>
+</body>
+</html>
