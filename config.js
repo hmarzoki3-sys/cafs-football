@@ -1,7 +1,5 @@
 // إعدادات Supabase ديال نادي أجيال الفريحيين الرياضي (C.A.F.S)
-// عمّر url و anonKey من مشروع Supabase الخاص بالنادي بوحدو.
-// تحذير: عمرك ما تحط هنا service_role key.
 window.CAFS_SUPABASE = {
-  url: "",
-  anonKey: ""
+  url: "https://gcxbffgiqhxxckoczrbg.supabase.co",
+  anonKey: "sb_publishable_xZmmSxCBxaQHj6Z8revH4Q_68bbPTvE"
 };

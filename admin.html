@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest?v=8">
+<link rel="manifest" href="manifest.webmanifest?v=9">
 <meta name="theme-color" content="#041e4d">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -400,7 +400,6 @@ header{top:env(safe-area-inset-top);padding-top:5px}
 <img class="logo" src="assets/logo.jpg" alt="شعار نادي أجيال الفريحيين الرياضي">
 <h2 style="margin-top:16px">🔐 دخول الإدارة</h2>
 <p class="muted" style="margin:0">مرحبا بيك في إدارة نادي أجيال الفريحيين الرياضي</p>
-<div id="activationNotice" class="hidden" style="margin:14px 0;padding:13px 15px;border:1.5px solid var(--gold);border-radius:16px;background:rgba(56,189,248,.12);line-height:1.75;font-weight:800">⏳ التفعيل ديال الإدارة كيكمّل دابا. عاود جرّب من بعد شوية.</div>
 <form id="loginForm">
 <div class="field"><label for="loginPhone">نمرة التيليفون</label><input id="loginPhone" type="tel" required autocomplete="username" inputmode="tel" dir="ltr" value="0669731459" placeholder="0669731459"></div>
 <div class="field"><label for="loginPassword">كلمة السر</label><input id="loginPassword" type="password" required autocomplete="current-password"></div>
@@ -603,7 +602,7 @@ header{top:env(safe-area-inset-top);padding-top:5px}
 </main>
 </div>
 
-<script src="config.js?v=8"></script>
+<script src="config.js?v=9"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -1539,7 +1538,7 @@ $("changePasswordForm").addEventListener("submit",async e=>{
 });
 if(!configured){
   show("loginView");
-  $("activationNotice").classList.remove("hidden");$("loginMsg").textContent="⏳ التفعيل ديال الإدارة كيكمّل دابا.";
+  $("loginMsg").textContent="⏳ التفعيل ديال الإدارة كيكمّل دابا.";
 }else{
   try{
     client=window.supabase.createClient(cfg.url,cfg.anonKey);
@@ -1563,7 +1562,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./sw.js?v=8", { updateViaCache: "none" });
+      const reg = await navigator.serviceWorker.register("./sw.js?v=9", { updateViaCache: "none" });
       const checkForUpdate = () => { reg.update().catch(() => {}); };
       checkForUpdate();
       setInterval(checkForUpdate, 60 * 1000);
