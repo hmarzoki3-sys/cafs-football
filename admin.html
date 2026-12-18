@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest?v=19">
+<link rel="manifest" href="manifest.webmanifest?v=20">
 <meta name="theme-color" content="#041e4d">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -167,7 +167,9 @@ button.count-card:active{transform:scale(.98)}
 .avatar.small{width:38px;height:38px;font-size:.85rem}
 .photo-pick{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .photo-pick .avatar{width:72px;height:72px;font-size:1.4rem}
-.photo-pick input[type=file]{flex:1;min-width:180px}
+.photo-pick input[type=file]{display:none}
+.photo-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;min-width:220px}
+.photo-actions .btn{min-height:48px;padding:8px 6px;font-size:.92rem;line-height:1.25}
 .att-summary{font-weight:900;color:var(--gold2);font-size:1.05rem;margin:12px 0}
 .att-row .row{display:flex;gap:8px;margin-top:11px}
 .att-btn{flex:1;min-height:56px;border-radius:15px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.05);color:var(--text);font:inherit;font-size:1.08rem;font-weight:900;cursor:pointer}
@@ -546,7 +548,7 @@ main{padding-top:6px}
 </div></div>
 <div class="field"><label for="pGuardian">اسم ولي الأمر (اختياري)</label><input id="pGuardian" placeholder="اسم ولي الأمر" autocomplete="off"></div>
 <div class="field"><label for="pPhone">نمرة ولي الأمر</label><input id="pPhone" type="tel" inputmode="tel" placeholder="06........" autocomplete="off"></div>
-<div class="field"><label>📸 صورة اللاعب (اختيارية)</label><div class="photo-pick"><span id="pPhotoPreview"><span class="avatar avatar-fallback">⚽</span></span><input id="pPhoto" type="file" accept="image/*" capture="environment" aria-label="اختار صورة اللاعب"><button class="btn danger hidden" type="button" id="pPhotoRemove">🗑️ حيّد الصورة</button></div></div>
+<div class="field"><label>📸 صورة اللاعب (اختيارية)</label><div class="photo-pick"><span id="pPhotoPreview"><span class="avatar avatar-fallback">⚽</span></span><div class="photo-actions"><button class="btn" type="button" id="pPhotoCameraBtn">📷 صوّر دابا</button><button class="btn" type="button" id="pPhotoGalleryBtn">🖼️ اختار من الصور/الملفات</button></div><input id="pPhotoCamera" type="file" accept="image/*" capture="environment" aria-label="صوّر صورة اللاعب"><input id="pPhoto" type="file" accept="image/*" aria-label="اختار صورة اللاعب من الصور أو الملفات"><button class="btn danger hidden" type="button" id="pPhotoRemove">🗑️ حيّد الصورة</button></div></div>
 <div class="field hidden" id="pActiveField"><label>مازال كيلعب معانا؟</label><select id="pActive"><option value="true">نعم</option><option value="false">لا</option></select></div>
 <button class="btn primary big" type="submit" id="playerSaveBtn">حفظ اللاعب ✅</button>
 <button class="btn big" type="button" data-close-form="playerFormWrap">إلغاء</button>
@@ -711,7 +713,7 @@ main{padding-top:6px}
 </main>
 </div>
 
-<script src="config.js?v=19"></script>
+<script src="config.js?v=20"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
@@ -959,12 +961,16 @@ $("quickSuccessPay").onclick=()=>{
   $("quickSuccess").classList.add("hidden");
   if(lastSavedPlayerId)openPaymentForm(lastSavedPlayerId,null);
 };
-$("pPhoto").addEventListener("change",async e=>{
+async function onPlayerPhotoChange(e){
   const file=e.target.files&&e.target.files[0];if(!file)return;
   try{setPhotoPreview(await resizePhoto(file));msg("تزادت الصورة 📸 ما تنساش تحفظ اللاعب.",true);}
   catch(err){msg("ما قدرناش نقراو هاد الصورة، جرّب صورة أخرى.");}
-});
-$("pPhotoRemove").onclick=()=>{$("pPhoto").value="";setPhotoPreview(null);};
+}
+$("pPhoto").addEventListener("change",onPlayerPhotoChange);
+$("pPhotoCamera").addEventListener("change",onPlayerPhotoChange);
+$("pPhotoCameraBtn").onclick=()=>{$("pPhotoCamera").value="";$("pPhotoCamera").click();};
+$("pPhotoGalleryBtn").onclick=()=>{$("pPhoto").value="";$("pPhoto").click();};
+$("pPhotoRemove").onclick=()=>{$("pPhoto").value="";$("pPhotoCamera").value="";setPhotoPreview(null);};
 $("addPaymentBtn").onclick=()=>openPaymentForm(null,null);
 $("addEventBtn").onclick=()=>{$("eventForm").reset();$("eventId").value="";$("eventFormTitle").textContent="زيد حصة / مباراة";openForm("eventFormWrap");};
 $("addExpenseBtn").onclick=()=>{$("expenseForm").reset();$("expDate").value=new Date().toISOString().slice(0,10);openForm("expenseFormWrap");};
@@ -1922,7 +1928,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./sw.js?v=19", { updateViaCache: "none" });
+      const reg = await navigator.serviceWorker.register("./sw.js?v=20", { updateViaCache: "none" });
       const checkForUpdate = () => { reg.update().catch(() => {}); };
       checkForUpdate();
       setInterval(checkForUpdate, 60 * 1000);
