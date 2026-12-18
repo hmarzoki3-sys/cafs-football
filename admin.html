@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest?v=21">
+<link rel="manifest" href="manifest.webmanifest?v=22">
 <meta name="theme-color" content="#041e4d">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -605,7 +605,7 @@ main{padding-top:6px}
 <div class="field"><label for="attDate">📅 نهار الحصة</label><input id="attDate" type="date"></div>
 <div class="card" style="margin-top:10px">
 <button class="btn primary big" type="button" id="scanBtn">📷 سكاني البطاقات بسرعة</button>
-<p class="scan-hint">الكاميرا غادي تبقى محلولة: سكاني لاعب مورا لاعب بلا ما تعاود تضغط ⚡</p>
+<p class="scan-hint">غير تسكاني، غادي يتحل واتساب مباشرة بميساج الحضور: ضغط إرسال ورجع، والكاميرا غادي تكمل ⚡</p>
 <div id="scanWrap" class="scan-wrap hidden">
 <video id="scanVideo" playsinline muted></video>
 <div id="scanReader"></div>
@@ -713,7 +713,7 @@ main{padding-top:6px}
 </main>
 </div>
 
-<script src="config.js?v=21"></script>
+<script src="config.js?v=22"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
@@ -999,7 +999,7 @@ async function loadAll(){
   const expensesRes=await client.from("expenses").select("*").order("spent_at",{ascending:false});
   state={settings:settings.data||{},registrations:registrations.data||[],players:players.data||[],payments:payments.data||[],events:events.data||[],
     expenses:expensesRes.error?[]:(expensesRes.data||[]),expensesError:expensesRes.error?expensesRes.error.message:null};
-  renderAll();
+  renderAll();restoreScanSession();
 }
 function renderAll(){renderCategoryBars();renderAttendance();renderBadges();renderRegistrations();renderSearchResults();renderPlayers();renderPaymentsOverview();renderCounts();renderIncome();renderExpenses();renderPaymentForm();renderRecentPayments();renderEvents();renderSettings();}
 function renderBadges(){
@@ -1379,6 +1379,7 @@ async function markAllPresent(){
 /* ===== بطاقة QR + سكان الحضور ===== */
 let qrCurrentPlayer=null,scanStream=null,scanTimer=null,html5Scanner=null,scanBusy=false,scanRunning=false,scanDetecting=false;
 let scanSeen=new Map(),scanProcessing=new Set(),scanSessionList=[],scanAudio=null,scanToastTimer=null;
+let scanWaQueue=[],scanWaOpening=false,scanPausedForWa=false,scanResumeAfterWa=false,scanRestored=false;
 function qrPayload(p){return "CAFS-PLAYER:"+p.id;}
 function openQrCard(playerId){
   const p=state.players.find(x=>x.id===playerId);if(!p)return;
@@ -1480,6 +1481,71 @@ function scanToast(text,ok=true){
   [v,r].forEach(el=>{if(el){el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),350);}});
 }
 function waLinkFor(p){return attendanceWaLink(p,true);}
+function persistScanSession(){
+  try{sessionStorage.setItem("cafsScanSession",JSON.stringify({date:todayISO(),ids:scanSessionList.map(p=>p.id),queue:scanWaQueue.map(p=>p.id)}));}catch(e){}
+}
+function restoreScanSession(){
+  if(scanRestored||scanSessionList.length||!state.players||!state.players.length)return;
+  scanRestored=true;
+  try{
+    const saved=JSON.parse(sessionStorage.getItem("cafsScanSession")||"null");
+    if(!saved||saved.date!==todayISO())return;
+    const byId=id=>state.players.find(p=>p.id===id);
+    scanSessionList=(saved.ids||[]).map(byId).filter(Boolean);
+    scanWaQueue=(saved.queue||[]).map(byId).filter(Boolean);
+    if(scanSessionList.length)renderScanSession();
+  }catch(e){}
+}
+function queueScanWhatsApp(p){
+  if(!waLinkFor(p)){scanToast("✅ "+p.full_name+" تسجّل حاضر — ما كايناش نمرة ولي الأمر");return;}
+  if(!scanWaQueue.some(x=>x.id===p.id))scanWaQueue.push(p);
+  persistScanSession();
+  openNextScanWhatsApp();
+}
+function openNextScanWhatsApp(){
+  if(scanWaOpening||!scanWaQueue.length)return;
+  const p=scanWaQueue.shift();
+  const wa=waLinkFor(p);
+  if(!wa){persistScanSession();openNextScanWhatsApp();return;}
+  scanWaOpening=true;scanPausedForWa=true;scanResumeAfterWa=scanRunning;
+  persistScanSession();
+  if(html5Scanner&&html5Scanner.pause){try{html5Scanner.pause(true);}catch(e){}}
+  const live=$("scanLive");
+  if(live)live.textContent="💬 كنفتح واتساب لولي أمر "+p.full_name+"… صيفط الميساج ورجع";
+  scanToast("✅ "+p.full_name+" وصل — كنفتح واتساب دابا 💬");
+  /* location.href ما كيتحبسش بحال popup، وكيحل تطبيق واتساب مباشرة */
+  setTimeout(()=>{window.location.href=wa;},500);
+  /* إلا بقينا فالصفحة (واتساب ما تحلش)، نرجعو السكان والزر كيبقى حدا الاسم */
+  setTimeout(()=>{
+    if(scanWaOpening&&document.visibilityState==="visible"){
+      scanWaOpening=false;scanPausedForWa=false;resumeScanAfterWa();
+      scanToast("إلا ما تحلش واتساب، ضغط الزر حدا الاسم 💬",false);
+    }
+  },6000);
+}
+function resumeScanAfterWa(){
+  if(html5Scanner&&html5Scanner.resume){try{html5Scanner.resume();}catch(e){}}
+  if(scanResumeAfterWa&&scanRunning){
+    const v=$("scanVideo");
+    const dead=scanStream&&scanStream.getTracks().some(t=>t.readyState!=="live");
+    if(dead){scanRunning=false;startScan();}
+    else{
+      if(v&&scanStream&&v.paused)v.play().catch(()=>{});
+      const live=$("scanLive");
+      if(live)live.textContent="📷 السكان خدام… تسكاناو "+scanSessionList.length+" — قرّب البطاقة الجاية";
+    }
+  }
+  scanResumeAfterWa=false;
+  if(scanWaQueue.length)setTimeout(openNextScanWhatsApp,700);
+}
+function returnedFromWhatsApp(){
+  if(!scanWaOpening)return;
+  scanWaOpening=false;scanPausedForWa=false;resumeScanAfterWa();
+}
+window.addEventListener("pageshow",returnedFromWhatsApp);
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible")returnedFromWhatsApp();
+});
 function renderScanSession(){
   const box=$("scanSession");if(!box)return;
   if(!scanSessionList.length){box.innerHTML="";return;}
@@ -1488,8 +1554,9 @@ function renderScanSession(){
     return '<div class="scan-row"><div class="who">✅ '+esc(p.full_name)+"<small>"+esc(p.category)+"</small></div>"+
       (wa?'<a class="btn primary" href="'+esc(wa)+'" target="_blank" rel="noopener">💬 صيفط ميساج لولي الأمر</a>':"")+"</div>";
   }).join("");
+  persistScanSession();
   const live=$("scanLive");
-  if(live&&scanRunning)live.textContent="📷 السكان خدام… تسكاناو "+scanSessionList.length+" — كمّل، قرّب البطاقة الجاية";
+  if(live&&scanRunning&&!scanPausedForWa)live.textContent="📷 السكان خدام… تسكاناو "+scanSessionList.length+" — كمّل، قرّب البطاقة الجاية";
 }
 async function handleScanCode(raw){
   const code=String(raw||"").trim();if(!code)return;
@@ -1521,11 +1588,11 @@ async function handleScanCode(raw){
   attMap[p.id]=true;attLoadedDate=date;renderAttendance();
   scanSessionList.unshift(p);renderScanSession();
   scanBeep(true);if(navigator.vibrate)navigator.vibrate([60,40,60]);
-  scanToast("✅ "+p.full_name+" وصل وتسجّل حاضر");
-  /* الكاميرا كتبقى محلولة للاعب الجاي — بلا وقوف وبلا إعادة ضغط */
+  /* واتساب كيتحل مباشرة بميساج الحضور؛ ملي ترجع، الكاميرا كتكمل */
+  queueScanWhatsApp(p);
 }
 async function stopScan(){
-  scanRunning=false;
+  scanRunning=false;scanWaQueue=[];scanWaOpening=false;scanPausedForWa=false;scanResumeAfterWa=false;persistScanSession();
   const live=$("scanLive");if(live)live.textContent="";
   if(scanTimer){clearInterval(scanTimer);scanTimer=null;}
   if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null;}
@@ -1558,7 +1625,7 @@ async function startScan(){
       const v=$("scanVideo");v.classList.remove("hidden");$("scanReader").innerHTML="";
       v.srcObject=scanStream;await v.play();
       scanTimer=setInterval(async()=>{
-        if(scanDetecting||v.readyState<2)return;
+        if(scanDetecting||scanPausedForWa||v.readyState<2)return;
         scanDetecting=true;
         try{
           const codes=await det.detect(v);
@@ -1575,7 +1642,7 @@ async function startScan(){
       $("scanVideo").classList.add("hidden");
       html5Scanner=new Html5Qrcode("scanReader");
       await html5Scanner.start({facingMode:"environment"},{fps:15,qrbox:{width:240,height:240}},
-        txt=>handleScanCode(txt),()=>{});
+        txt=>{if(!scanPausedForWa)handleScanCode(txt);},()=>{});
     }catch(e2){
       await stopScan();
       scanToast("الكاميرا ما بغاتش تخدم 📷 تأكد من الإذن",false);
@@ -1938,7 +2005,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./sw.js?v=21", { updateViaCache: "none" });
+      const reg = await navigator.serviceWorker.register("./sw.js?v=22", { updateViaCache: "none" });
       const checkForUpdate = () => { reg.update().catch(() => {}); };
       checkForUpdate();
       setInterval(checkForUpdate, 60 * 1000);
