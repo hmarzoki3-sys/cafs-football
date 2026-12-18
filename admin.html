@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest?v=15">
+<link rel="manifest" href="manifest.webmanifest?v=16">
 <meta name="theme-color" content="#041e4d">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -384,6 +384,18 @@ header{top:env(safe-area-inset-top);padding-top:5px}
 .scan-manual input{flex:1}
 .scan-success{background:rgba(98,217,154,.16);border:2px solid var(--ok);border-radius:16px;padding:14px;margin-top:12px;text-align:center}
 .scan-success .big{font-size:1.25rem;font-weight:900;color:var(--ok)}
+.scan-hint{color:var(--muted);font-weight:800;text-align:center;margin:8px 0 0}
+.scan-live{font-weight:900;color:var(--ok);text-align:center;margin-top:8px}
+#scanVideo.flash,#scanReader.flash{outline:5px solid var(--ok);outline-offset:-5px}
+.scan-toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);z-index:400;background:#0b3d24;color:#fff;border:2px solid var(--ok);border-radius:16px;padding:12px 20px;font-weight:900;font-size:1.15rem;box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.18s;max-width:92vw;text-align:center}
+.scan-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.scan-toast.err{background:#4d1020;border-color:var(--bad)}
+.scan-session{margin-top:12px}
+.scan-session h3{margin:0 0 8px;color:var(--gold2)}
+.scan-row{display:flex;align-items:center;gap:10px;background:rgba(98,217,154,.1);border:1px solid rgba(98,217,154,.45);border-radius:14px;padding:8px 10px;margin-top:8px}
+.scan-row .who{flex:1;min-width:0;font-weight:900}
+.scan-row .who small{display:block;color:var(--muted);font-weight:800}
+.scan-row .btn{min-height:46px;padding:8px 14px}
 @media print{
   @page{margin:5mm}
   body{background:#fff!important}
@@ -558,17 +570,20 @@ header{top:env(safe-area-inset-top);padding-top:5px}
 <h2>✅ حضور التدريب</h2>
 <div class="field"><label for="attDate">📅 نهار الحصة</label><input id="attDate" type="date"></div>
 <div class="card" style="margin-top:10px">
-<button class="btn primary big" type="button" id="scanBtn">📷 سكاني البطاقة</button>
+<button class="btn primary big" type="button" id="scanBtn">📷 سكاني البطاقات بسرعة</button>
+<p class="scan-hint">الكاميرا غادي تبقى محلولة: سكاني لاعب مورا لاعب بلا ما تعاود تضغط ⚡</p>
 <div id="scanWrap" class="scan-wrap hidden">
 <video id="scanVideo" playsinline muted></video>
 <div id="scanReader"></div>
-<button class="btn big" type="button" id="scanStopBtn" style="margin-top:8px">✕ وقّف السكان</button>
+<p class="scan-live" id="scanLive" aria-live="polite"></p>
+<button class="btn danger big" type="button" id="scanStopBtn" style="margin-top:8px">✕ وقّف السكان</button>
 </div>
 <div class="scan-manual">
 <input id="scanManual" placeholder="ولا كتب الكود / اسم اللاعب هنا" autocomplete="off">
 <button class="btn primary" type="button" id="scanManualBtn">✅ سجّل</button>
 </div>
 <div id="scanResult" aria-live="polite"></div>
+<div id="scanSession" class="scan-session"></div>
 </div>
 <div class="cat-bar" id="attCatBar" role="group" aria-label="اختار فئة اللاعبين"></div>
 <input type="hidden" id="attFilterCategory" value="">
@@ -664,7 +679,7 @@ header{top:env(safe-area-inset-top);padding-top:5px}
 </main>
 </div>
 
-<script src="config.js?v=15"></script>
+<script src="config.js?v=16"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
@@ -1298,7 +1313,8 @@ async function markAllPresent(){
 }
 
 /* ===== بطاقة QR + سكان الحضور ===== */
-let qrCurrentPlayer=null,scanStream=null,scanTimer=null,html5Scanner=null,scanBusy=false,lastScanCode="",lastScanAt=0;
+let qrCurrentPlayer=null,scanStream=null,scanTimer=null,html5Scanner=null,scanBusy=false,scanRunning=false,scanDetecting=false;
+let scanSeen=new Map(),scanProcessing=new Set(),scanSessionList=[],scanAudio=null,scanToastTimer=null;
 function qrPayload(p){return "CAFS-PLAYER:"+p.id;}
 function openQrCard(playerId){
   const p=state.players.find(x=>x.id===playerId);if(!p)return;
@@ -1380,37 +1396,77 @@ function findPlayerByCode(raw){
   const rows=state.players.filter(x=>matchesPlayer(x,code));
   return rows.length===1?rows[0]:null;
 }
+function scanBeep(ok=true){
+  try{
+    scanAudio=scanAudio||new (window.AudioContext||window.webkitAudioContext)();
+    if(scanAudio.state==="suspended")scanAudio.resume();
+    const o=scanAudio.createOscillator(),g=scanAudio.createGain();
+    o.type="sine";o.frequency.value=ok?880:220;
+    g.gain.setValueAtTime(.18,scanAudio.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,scanAudio.currentTime+.16);
+    o.connect(g);g.connect(scanAudio.destination);o.start();o.stop(scanAudio.currentTime+.17);
+  }catch(e){}
+}
+function scanToast(text,ok=true){
+  let t=$("scanToast");
+  if(!t){t=document.createElement("div");t.id="scanToast";t.className="scan-toast";t.setAttribute("aria-live","polite");document.body.appendChild(t);}
+  t.textContent=text;t.classList.toggle("err",!ok);t.classList.add("show");
+  clearTimeout(scanToastTimer);scanToastTimer=setTimeout(()=>t.classList.remove("show"),1800);
+  const v=$("scanVideo"),r=$("scanReader");
+  [v,r].forEach(el=>{if(el){el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),350);}});
+}
+function waLinkFor(p){
+  let d=digitsOnly(p.phone||"");if(d.startsWith("0"))d="212"+d.slice(1);
+  if(!d)return "";
+  return "https://wa.me/"+d+"?text="+encodeURIComponent("السلام، ولدك "+p.full_name+" وصل معانا للتدريب اليوم ⚽ نادي أجيال الفريحيين");
+}
+function renderScanSession(){
+  const box=$("scanSession");if(!box)return;
+  if(!scanSessionList.length){box.innerHTML="";return;}
+  box.innerHTML="<h3>✅ تسكاناو دابا ("+scanSessionList.length+")</h3>"+scanSessionList.map(p=>{
+    const wa=waLinkFor(p);
+    return '<div class="scan-row"><div class="who">✅ '+esc(p.full_name)+"<small>"+esc(p.category)+"</small></div>"+
+      (wa?'<a class="btn primary" href="'+esc(wa)+'" target="_blank" rel="noopener">💬 واتساب</a>':"")+"</div>";
+  }).join("");
+  const live=$("scanLive");
+  if(live&&scanRunning)live.textContent="📷 السكان خدام… تسكاناو "+scanSessionList.length+" — كمّل، قرّب البطاقة الجاية";
+}
 async function handleScanCode(raw){
-  const code=String(raw||"").trim();if(!code||scanBusy)return;
+  const code=String(raw||"").trim();if(!code)return;
   const now=Date.now();
-  if(code===lastScanCode&&now-lastScanAt<4000)return;
-  lastScanCode=code;lastScanAt=now;
+  if(now-(scanSeen.get(code)||0)<3000)return; /* debounce: نفس البطاقة 3 ثواني */
+  scanSeen.set(code,now);
   const p=findPlayerByCode(code);
   if(!p){
-    $("scanResult").innerHTML='<div class="card"><p class="error" style="margin:0;font-weight:900">ما عرفناش هاد البطاقة ❌ عاود السكان ولا كتب اسم اللاعب.</p></div>';
+    scanBeep(false);if(navigator.vibrate)navigator.vibrate(200);
+    scanToast("ما عرفناش هاد البطاقة ❌",false);
     return;
   }
-  scanBusy=true;await stopScan();
+  if(scanProcessing.has(p.id))return;
+  if(scanSessionList.some(x=>x.id===p.id)){
+    scanToast("ℹ️ "+p.full_name+" تسجّل ديجا");
+    return;
+  }
+  scanProcessing.add(p.id);
   const date=todayISO();$("attDate").value=date;
   const {error}=await client.from("attendance")
     .upsert({player_id:p.id,session_date:date,present:true},{onConflict:"player_id,session_date"});
-  scanBusy=false;
+  scanProcessing.delete(p.id);
   if(error){
-    $("scanResult").innerHTML='<div class="card"><p class="error" style="margin:0;font-weight:900">ما تسجّلش الحضور: '+esc(error.message)+'</p></div>';
+    scanSeen.delete(code);
+    scanBeep(false);if(navigator.vibrate)navigator.vibrate(200);
+    scanToast("ما تسجّلش "+p.full_name+": "+error.message,false);
     return;
   }
   attMap[p.id]=true;attLoadedDate=date;renderAttendance();
-  let d=digitsOnly(p.phone||"");if(d.startsWith("0"))d="212"+d.slice(1);
-  const text=encodeURIComponent("السلام، ولدك "+p.full_name+" وصل معانا للتدريب اليوم ⚽ نادي أجيال الفريحيين");
-  const wa=d?"https://wa.me/"+d+"?text="+text:"";
-  $("scanResult").innerHTML='<div class="scan-success">'+playerHeadHTML(p)+
-    '<p class="big">✅ '+esc(p.full_name)+' وصل وتسجّل حاضر</p>'+
-    (wa?'<a class="btn primary big" href="'+esc(wa)+'" target="_blank" rel="noopener">💬 صيفط واتساب لولي الأمر</a>'
-       :'<p class="muted">ما كايناش نمرة ولي الأمر عند هاد اللاعب.</p>')+'</div>';
-  msg("تسجّل حضور "+p.full_name+" ✅",true);
-  if(navigator.vibrate)navigator.vibrate(120);
+  scanSessionList.unshift(p);renderScanSession();
+  scanBeep(true);if(navigator.vibrate)navigator.vibrate([60,40,60]);
+  scanToast("✅ "+p.full_name+" وصل وتسجّل حاضر");
+  /* الكاميرا كتبقى محلولة للاعب الجاي — بلا وقوف وبلا إعادة ضغط */
 }
 async function stopScan(){
+  scanRunning=false;
+  const live=$("scanLive");if(live)live.textContent="";
   if(scanTimer){clearInterval(scanTimer);scanTimer=null;}
   if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null;}
   const v=$("scanVideo");if(v)v.srcObject=null;
@@ -1430,8 +1486,11 @@ function loadHtml5Qr(){
   });
 }
 async function startScan(){
-  $("scanResult").innerHTML="";
+  if(scanRunning)return;
+  scanRunning=true;scanBeep(true); /* يفتح الصوت بضغطة المستخدم */
   $("scanWrap").classList.remove("hidden");
+  $("scanLive").textContent="📷 السكان خدام… قرّب البطاقة، ومن بعد اللي موراها";
+  renderScanSession();
   try{
     if("BarcodeDetector" in window){
       const det=new BarcodeDetector({formats:["qr_code"]});
@@ -1439,12 +1498,13 @@ async function startScan(){
       const v=$("scanVideo");v.classList.remove("hidden");$("scanReader").innerHTML="";
       v.srcObject=scanStream;await v.play();
       scanTimer=setInterval(async()=>{
-        if(scanBusy||v.readyState<2)return;
+        if(scanDetecting||v.readyState<2)return;
+        scanDetecting=true;
         try{
           const codes=await det.detect(v);
           if(codes&&codes.length)handleScanCode(codes[0].rawValue);
-        }catch(e){}
-      },350);
+        }catch(e){}finally{scanDetecting=false;}
+      },150);
       return;
     }
     throw new Error("no-detector");
@@ -1454,10 +1514,11 @@ async function startScan(){
       await loadHtml5Qr();
       $("scanVideo").classList.add("hidden");
       html5Scanner=new Html5Qrcode("scanReader");
-      await html5Scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:240,height:240}},
+      await html5Scanner.start({facingMode:"environment"},{fps:15,qrbox:{width:240,height:240}},
         txt=>handleScanCode(txt),()=>{});
     }catch(e2){
       await stopScan();
+      scanToast("الكاميرا ما بغاتش تخدم 📷 تأكد من الإذن",false);
       $("scanResult").innerHTML='<div class="card"><p class="error" style="margin:0;font-weight:900">الكاميرا ما بغاتش تخدم 📷 تأكد من الإذن، ولا كتب الكود / اسم اللاعب بيدك لتحت.</p></div>';
     }
   }
@@ -1803,7 +1864,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./sw.js?v=15", { updateViaCache: "none" });
+      const reg = await navigator.serviceWorker.register("./sw.js?v=16", { updateViaCache: "none" });
       const checkForUpdate = () => { reg.update().catch(() => {}); };
       checkForUpdate();
       setInterval(checkForUpdate, 60 * 1000);
