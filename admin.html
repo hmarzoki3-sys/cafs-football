@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest?v=20">
+<link rel="manifest" href="manifest.webmanifest?v=21">
 <meta name="theme-color" content="#041e4d">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -713,7 +713,7 @@ main{padding-top:6px}
 </main>
 </div>
 
-<script src="config.js?v=20"></script>
+<script src="config.js?v=21"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
@@ -1310,6 +1310,19 @@ function attendanceRows(){
   const active=state.players.filter(p=>p.active);
   return cat?active.filter(p=>catName(p)===cat):active;
 }
+function attendanceWaLink(p,present){
+  let d=digitsOnly(p.phone||"");if(d.startsWith("0"))d="212"+d.slice(1);
+  if(!d)return "";
+  const text=present
+    ?"السلام عليكم 👋\nنعلمكم أن ابنكم "+p.full_name+" وصل إلى حصة التدريب اليوم وهو معنا في نادي أجيال الفريحيين الرياضي ⚽💙\nشكراً لثقتكم."
+    :"السلام عليكم 👋\nنعلمكم أن ابنكم "+p.full_name+" لم يحضر حصة التدريب اليوم في نادي أجيال الفريحيين الرياضي ⚽\nالمرجو إخبارنا بسبب الغياب، وشكراً لتعاونكم.";
+  return "https://wa.me/"+d+"?text="+encodeURIComponent(text);
+}
+function attendanceWaHTML(p,present){
+  const wa=attendanceWaLink(p,present);
+  if(wa)return '<div class="row" style="margin-top:8px"><a class="btn primary" style="flex:1;text-align:center" href="'+esc(wa)+'" target="_blank" rel="noopener">💬 صيفط ميساج لولي الأمر</a></div>';
+  return '<p class="muted" style="margin:8px 0 0">ما كايناش نمرة ولي الأمر باش نصيفطو الميساج</p>';
+}
 function renderAttendance(){
   const list=$("attList");if(!list)return;
   if(!$("attDate").value)$("attDate").value=todayISO();
@@ -1329,7 +1342,8 @@ function renderAttendance(){
     return '<div class="player att-row">'+playerHeadHTML(p)+
     '<p class="muted" style="margin:4px 0">'+esc(p.category)+'</p>'+
     '<div class="row"><button class="att-btn'+(v===true?" on-present":"")+'" type="button" data-att-present="'+esc(p.id)+'" aria-pressed="'+(v===true)+'">حاضر ✅</button>'+
-    '<button class="att-btn'+(v===false?" on-absent":"")+'" type="button" data-att-absent="'+esc(p.id)+'" aria-pressed="'+(v===false)+'">غائب ❌</button></div></div>';
+    '<button class="att-btn'+(v===false?" on-absent":"")+'" type="button" data-att-absent="'+esc(p.id)+'" aria-pressed="'+(v===false)+'">غائب ❌</button></div>'+
+    (v===true||v===false?attendanceWaHTML(p,v):"")+'</div>';
   },{selected:cat,showEmpty:true,categorySource:state.players.filter(p=>p.active)})
   :'<div class="card"><p class="muted" style="margin:0">ما كاين حتى لاعب دابا. زيد اللاعبين من بلاصة تسجيل اللاعبين.</p></div>';
   list.querySelectorAll("[data-att-present]").forEach(b=>b.onclick=()=>setAttendance(b.dataset.attPresent,true));
@@ -1465,18 +1479,14 @@ function scanToast(text,ok=true){
   const v=$("scanVideo"),r=$("scanReader");
   [v,r].forEach(el=>{if(el){el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),350);}});
 }
-function waLinkFor(p){
-  let d=digitsOnly(p.phone||"");if(d.startsWith("0"))d="212"+d.slice(1);
-  if(!d)return "";
-  return "https://wa.me/"+d+"?text="+encodeURIComponent("السلام، ولدك "+p.full_name+" وصل معانا للتدريب اليوم ⚽ نادي أجيال الفريحيين");
-}
+function waLinkFor(p){return attendanceWaLink(p,true);}
 function renderScanSession(){
   const box=$("scanSession");if(!box)return;
   if(!scanSessionList.length){box.innerHTML="";return;}
   box.innerHTML="<h3>✅ تسكاناو دابا ("+scanSessionList.length+")</h3>"+scanSessionList.map(p=>{
     const wa=waLinkFor(p);
     return '<div class="scan-row"><div class="who">✅ '+esc(p.full_name)+"<small>"+esc(p.category)+"</small></div>"+
-      (wa?'<a class="btn primary" href="'+esc(wa)+'" target="_blank" rel="noopener">💬 واتساب</a>':"")+"</div>";
+      (wa?'<a class="btn primary" href="'+esc(wa)+'" target="_blank" rel="noopener">💬 صيفط ميساج لولي الأمر</a>':"")+"</div>";
   }).join("");
   const live=$("scanLive");
   if(live&&scanRunning)live.textContent="📷 السكان خدام… تسكاناو "+scanSessionList.length+" — كمّل، قرّب البطاقة الجاية";
@@ -1928,7 +1938,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./sw.js?v=20", { updateViaCache: "none" });
+      const reg = await navigator.serviceWorker.register("./sw.js?v=21", { updateViaCache: "none" });
       const checkForUpdate = () => { reg.update().catch(() => {}); };
       checkForUpdate();
       setInterval(checkForUpdate, 60 * 1000);
