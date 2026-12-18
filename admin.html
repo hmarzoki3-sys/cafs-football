@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest?v=18">
+<link rel="manifest" href="manifest.webmanifest?v=19">
 <meta name="theme-color" content="#041e4d">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -426,6 +426,12 @@ main{padding-top:6px}
 .player .row .btn,.actions .btn{min-width:0;width:100%;min-height:50px;padding:7px 4px;font-size:.82rem;line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-align:center}
 .player .badge{white-space:normal;line-height:1.35}
 @media(max-width:380px){.player .row,.actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.cat-bar{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;overflow:visible!important}
+.cat-box{min-height:104px!important;height:auto!important;border-radius:20px!important;flex-direction:column;gap:8px;padding:16px 10px!important;font-size:1.25rem!important;background:linear-gradient(160deg,rgba(56,189,248,.22),rgba(255,255,255,.04))!important}
+.cat-box .cat-count{min-width:42px;height:42px;font-size:1.15rem}
+.cat-back{grid-column:1/-1;min-height:48px!important;height:auto!important;border-radius:14px!important;font-size:1rem!important}
+.cat-current{grid-column:1/-1;text-align:center;font-weight:900;font-size:1.15rem;padding:4px}
 </style>
 </head>
 <body>
@@ -705,7 +711,7 @@ main{padding-top:6px}
 </main>
 </div>
 
-<script src="config.js?v=18"></script>
+<script src="config.js?v=19"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
@@ -845,9 +851,13 @@ function groupedByCategory(rows,renderItem,opts){
   }).join("");
 }
 function catBarHTML(selected,baseRows){
-  const btn=(val,label,count)=>'<button class="cat-btn'+(selected===val?" active":"")+'" type="button" data-cat-value="'+esc(val)+'" aria-pressed="'+(selected===val)+'"><span>'+esc(label)+'</span><span class="cat-count">'+count+'</span></button>';
-  return btn("","👥 الكل",baseRows.length)+
-    allCategories(baseRows).map(c=>btn(c,c,baseRows.filter(p=>catName(p)===c).length)).join("");
+  if(selected){
+    return '<button class="cat-btn cat-back" type="button" data-cat-value="">⬅️ رجوع للفئات</button>'+
+      '<div class="cat-current">👥 '+esc(selected)+' — '+baseRows.filter(p=>catName(p)===selected).length+' لاعب</div>';
+  }
+  return allCategories(baseRows).map(c=>
+    '<button class="cat-btn cat-box" type="button" data-cat-value="'+esc(c)+'" aria-pressed="false"><span>👥 '+esc(c)+'</span><span class="cat-count">'+baseRows.filter(p=>catName(p)===c).length+'</span></button>'
+  ).join("");
 }
 function renderCategoryBars(){
   const pb=$("playerCatBar"),yb=$("payCatBar"),ab=$("attCatBar");
@@ -1062,7 +1072,7 @@ function renderCounts(){
   const cats=allCategories(active);
   const catCard=c=>'<button type="button" class="card count-card" data-count-cat="'+esc(c)+'" style="margin:0;text-align:center"><div class="stat">'+active.filter(p=>catName(p)===c).length+'</div><p class="muted" style="margin:4px 0 0">👥 '+esc(c)+'<br>اضغط تشوف اللاعبين</p></button>';
   $("countsSummary").innerHTML=
-    '<button type="button" class="card count-card" data-count-cat="" style="text-align:center"><div class="stat" style="font-size:2.4rem">'+active.length+'</div><p class="muted" style="margin:4px 0 0">👥 مجموع اللاعبين فالجمعية<br>اضغط تشوف الكل مقسّمين بالفئات</p></button>'+
+    '<button type="button" class="card count-card" data-count-cat="" style="text-align:center"><div class="stat" style="font-size:2.4rem">'+active.length+'</div><p class="muted" style="margin:4px 0 0">👥 مجموع اللاعبين فالجمعية<br>اضغط تشوف الفئات</p></button>'+
     '<h3 style="margin-top:20px">شحال من واحد فكل فئة؟</h3><div class="grid">'+
     cats.map(catCard).join("")+"</div>"+
     '<h3 style="margin-top:20px">الخلاص هاد الشهر</h3><div class="grid">'+
@@ -1159,6 +1169,8 @@ function renderSearchResults(){
 }
 function renderPlayers(){
   const q=$("search").value,cat=$("filterCategory").value,f=$("filterStatus").value;
+  $("statusChips").classList.toggle("hidden",!cat&&!q.trim());
+  if(!cat&&!q.trim()){$("playersBody").innerHTML="";return;}
   const baseRows=state.players.filter(p=>{
     const s=playerStatus(p);
     if(!matchesPlayer(p,q))return false;
@@ -1236,6 +1248,8 @@ async function fullPay(playerId,btn){
 }
 function renderPaymentsOverview(){
   const q=$("search").value,cat=$("payFilterCategory").value;
+  $("payStatusChips").classList.toggle("hidden",!cat&&!q.trim());
+  if(!cat&&!q.trim()){$("paymentsOverview").innerHTML="";return;}
   const baseActive=state.players.filter(p=>p.active&&matchesPlayer(p,q));
   if(!baseActive.length){$("paymentsOverview").innerHTML='<div class="card"><p class="muted" style="margin:0">'+(q.trim()?"ما لقينا حتى لاعب بهاد الاسم":"ما كاين حتى لاعب دابا. زيد اللاعبين من بلاصة تسجيل اللاعبين.")+'</p></div>';return;}
   const active=cat?baseActive.filter(p=>catName(p)===cat):baseActive;
@@ -1302,6 +1316,8 @@ function renderAttendance(){
     return;
   }
   const cat=$("attFilterCategory").value;
+  $("attAllPresent").classList.toggle("hidden",!cat);
+  if(!cat){list.innerHTML="";return;}
   list.innerHTML=rows.length||cat?groupedByCategory(rows,p=>{
     const v=attMap[p.id];
     return '<div class="player att-row">'+playerHeadHTML(p)+
@@ -1906,7 +1922,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./sw.js?v=18", { updateViaCache: "none" });
+      const reg = await navigator.serviceWorker.register("./sw.js?v=19", { updateViaCache: "none" });
       const checkForUpdate = () => { reg.update().catch(() => {}); };
       checkForUpdate();
       setInterval(checkForUpdate, 60 * 1000);
