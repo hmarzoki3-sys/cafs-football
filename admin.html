@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest?v=16">
+<link rel="manifest" href="manifest.webmanifest?v=17">
 <meta name="theme-color" content="#041e4d">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -408,6 +408,14 @@ header{top:env(safe-area-inset-top);padding-top:5px}
   #qrCardPrint .qr-code img,#qrCardPrint .qr-code canvas{width:34mm!important;height:34mm!important}
   #qrCardPrint .qr-name{font-size:16pt}
 }
+
+/* ===== قائمة النقاط الثلاثة: النسخة الاحتياطية ===== */
+header{position:relative}
+#dotsBtn{margin-inline-start:auto;flex:0 0 auto;width:52px;height:52px;border-radius:16px;border:2px solid var(--line);background:rgba(255,255,255,.07);color:#fff;font-size:1.8rem;line-height:1;font-weight:900;cursor:pointer}
+#dotsMenu{position:absolute;top:calc(100% + 6px);inset-inline-end:0;z-index:150;width:min(320px,92vw);background:#082f49;border:2px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+#dotsMenu h3{margin:2px 4px 10px;font-size:1rem}
+#dotsMenu button{width:100%;text-align:start;margin:6px 0}
+#dotsMenu p{margin:8px 4px 2px;font-size:.85rem;color:var(--muted);line-height:1.6}
 </style>
 </head>
 <body>
@@ -417,6 +425,14 @@ header{top:env(safe-area-inset-top);padding-top:5px}
 <div class="head-titles">
 <div class="head-assoc">⚽ نادي أجيال الفريحيين الرياضي</div>
 <h1 id="currentTitle">إدارة أجيال الفريحيين</h1>
+</div>
+<button id="dotsBtn" class="hidden" type="button" aria-label="خيارات النسخة الاحتياطية" aria-haspopup="true" aria-expanded="false">⋮</button>
+<div id="dotsMenu" class="hidden" role="menu" aria-label="النسخة الاحتياطية">
+<h3>💾 نسخة احتياطية</h3>
+<button class="btn primary big" type="button" id="dotsBackupCsvBtn">💾 تحميل نسخة احتياطية (CSV)</button>
+<button class="btn big" type="button" id="dotsBackupJsonBtn">تحميل نسخة كاملة (JSON)</button>
+<button class="btn big" type="button" id="dotsBackupWaBtn">📲 صيفط النسخة لواتساب</button>
+<p>الواتساب: غادي تحمّل النسخة وتفتح المحادثة، ومن بعد زيد الملف بيدك فواتساب وصيفطو.</p>
 </div>
 </header>
 
@@ -679,7 +695,7 @@ header{top:env(safe-area-inset-top);padding-top:5px}
 </main>
 </div>
 
-<script src="config.js?v=16"></script>
+<script src="config.js?v=17"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
@@ -846,6 +862,8 @@ function show(id){
   const inApp=id==="appView";
   $("signOutBtn").classList.toggle("hidden",!inApp);
   $("menuBtn").classList.toggle("hidden",!inApp);
+  $("dotsBtn").classList.toggle("hidden",!inApp);
+  if(!inApp)$("dotsMenu").classList.add("hidden");
   if(!inApp)closeMenu();
 }
 
@@ -1819,6 +1837,20 @@ async function downloadBackupJson(){
 }
 $("backupCsvBtn").addEventListener("click",downloadBackupCsv);
 $("backupJsonBtn").addEventListener("click",downloadBackupJson);
+const dotsBtn=$("dotsBtn"),dotsMenu=$("dotsMenu");
+function closeDotsMenu(){dotsMenu.classList.add("hidden");dotsBtn.setAttribute("aria-expanded","false");}
+dotsBtn.addEventListener("click",e=>{e.stopPropagation();const open=dotsMenu.classList.toggle("hidden")===false;dotsBtn.setAttribute("aria-expanded",open?"true":"false");});
+document.addEventListener("click",e=>{if(!dotsMenu.contains(e.target))closeDotsMenu();});
+$("dotsBackupCsvBtn").addEventListener("click",()=>{closeDotsMenu();downloadBackupCsv();});
+$("dotsBackupJsonBtn").addEventListener("click",()=>{closeDotsMenu();downloadBackupJson();});
+$("dotsBackupWaBtn").addEventListener("click",async()=>{
+  closeDotsMenu();
+  const wa=window.open("about:blank","_blank");
+  await downloadBackupCsv();
+  const text=encodeURIComponent("السلام، هادي النسخة الاحتياطية ديال بيانات النادي، حمّلتها وغادي نصيفطها ليك هنا");
+  const url="https://wa.me/212669731459?text="+text;
+  if(wa){wa.location.href=url;}else{window.location.href=url;}
+});
 
 $("settingsForm").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -1864,7 +1896,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./sw.js?v=16", { updateViaCache: "none" });
+      const reg = await navigator.serviceWorker.register("./sw.js?v=17", { updateViaCache: "none" });
       const checkForUpdate = () => { reg.update().catch(() => {}); };
       checkForUpdate();
       setInterval(checkForUpdate, 60 * 1000);
