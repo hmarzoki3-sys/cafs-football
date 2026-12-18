@@ -51,6 +51,7 @@ create table if not exists public.settings (
   id integer primary key check (id = 1),
   monthly_fee numeric(10,2) check (monthly_fee is null or monthly_fee >= 0),
   joining_fee numeric(10,2) check (joining_fee is null or joining_fee >= 0),
+  insurance_fee numeric(10,2) check (insurance_fee is null or insurance_fee >= 0),
   kit_fee numeric(10,2) check (kit_fee is null or kit_fee >= 0),
   tracksuit_small_fee numeric(10,2) check (tracksuit_small_fee is null or tracksuit_small_fee >= 0),
   tracksuit_big_fee numeric(10,2) check (tracksuit_big_fee is null or tracksuit_big_fee >= 0),
@@ -113,7 +114,7 @@ create table if not exists public.players (
 create table if not exists public.payments (
   id uuid primary key default gen_random_uuid(),
   player_id uuid not null references public.players(id) on delete cascade,
-  type text not null check (type in ('monthly','joining','kit','tracksuit_small','tracksuit_big')),
+  type text not null check (type in ('monthly','joining','insurance','kit','tracksuit_small','tracksuit_big')),
   period text not null check (char_length(trim(period)) between 4 and 30),
   amount numeric(10,2) not null check (amount >= 0),
   paid_at date not null default current_date,
@@ -287,7 +288,7 @@ begin
   loop execute format('alter table public.payments drop constraint %I', c.conname); end loop;
 end $$;
 alter table public.payments add constraint payments_type_check
-  check (type in ('monthly','joining','kit','tracksuit_small','tracksuit_big'));
+  check (type in ('monthly','joining','insurance','kit','tracksuit_small','tracksuit_big'));
 insert into public.settings (id, monthly_fee, joining_fee, kit_fee, tracksuit_small_fee, tracksuit_big_fee, season)
 values (1,100,50,220,250,280,'2026-2027')
 on conflict (id) do update set monthly_fee=100, joining_fee=50, kit_fee=220,
@@ -348,3 +349,27 @@ create policy "admins manage attendance" on public.attendance
 -- select id, email from auth.users where email='0669731459@cafs-football.local'
 -- on conflict (user_id) do nothing;
 -- ============================================================
+-- ============================================================
+-- لصورنص (migration آمنة على قاعدة خدامة)
+-- ============================================================
+alter table public.settings
+  add column if not exists insurance_fee numeric(10,2)
+  check (insurance_fee is null or insurance_fee >= 0);
+-- المبلغ كيبقى خاوي (null) حتى يحددو المسؤول من الإعدادات
+update public.settings set insurance_fee=null where id=1 and insurance_fee is null;
+do $$
+declare c record;
+begin
+  for c in select conname from pg_constraint
+    where conrelid='public.payments'::regclass and contype='c'
+      and pg_get_constraintdef(oid) ilike '%type%'
+  loop execute format('alter table public.payments drop constraint %I', c.conname); end loop;
+end $$;
+alter table public.payments add constraint payments_type_check
+  check (type in ('monthly','joining','insurance','kit','tracksuit_small','tracksuit_big'));
+-- العموم يشوفو غير مبلغ لصورنص (إلا تحدد)، بلا ما يقراو الإعدادات كاملة
+create or replace function public.public_insurance_fee()
+returns numeric language sql stable security definer set search_path=public
+as $$ select insurance_fee from public.settings where id=1 $$;
+revoke all on function public.public_insurance_fee() from public;
+grant execute on function public.public_insurance_fee() to anon, authenticated;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest?v=22">
+<link rel="manifest" href="manifest.webmanifest?v=23">
 <meta name="theme-color" content="#041e4d">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -563,6 +563,7 @@ main{padding-top:6px}
 <button class="chip" type="button" data-status="overdue">⏰ متأخر</button>
 <button class="chip" type="button" data-status="kit-unpaid">👕 البدلة مازال</button>
 <button class="chip" type="button" data-status="joining-unpaid">🤝 الانخراط مازال</button>
+<button class="chip" type="button" data-status="insurance-unpaid">🛡️ لصورنص مازال</button>
 </div>
 <div id="playersBody"></div>
 </section>
@@ -578,6 +579,7 @@ main{padding-top:6px}
 <button class="chip" type="button" data-pay-status="paid">✅ خلّصو</button>
 <button class="chip" type="button" data-pay-status="overdue">⏰ متأخرون</button>
 <button class="chip" type="button" data-pay-status="joining-unpaid">🤝 الانخراط مازال</button>
+<button class="chip" type="button" data-pay-status="insurance-unpaid">🛡️ لصورنص مازال</button>
 </div>
 <div id="paymentsOverview"></div>
 <button class="btn primary big" type="button" id="addPaymentBtn">➕ سجّل أداء</button>
@@ -588,6 +590,7 @@ main{padding-top:6px}
 <div class="field"><label>شنو خلّص؟ علّم على اللي خلّص، تقدر تختار بزاف فنفس الوقت ✅</label>
 <label class="pay-check"><input type="checkbox" data-pay-check="monthly"><span class="pay-check-label">⚽ الاشتراك الشهري</span><input class="pay-check-amount" id="payAmountMonthly" type="number" min="0" step="0.01" inputmode="decimal"><span class="pay-check-unit">درهم</span></label>
 <label class="pay-check"><input type="checkbox" data-pay-check="joining"><span class="pay-check-label">🤝 الانخراط</span><input class="pay-check-amount" id="payAmountJoining" type="number" min="0" step="0.01" inputmode="decimal"><span class="pay-check-unit">درهم</span></label>
+<label class="pay-check"><input type="checkbox" data-pay-check="insurance"><span class="pay-check-label">🛡️ لصورنص</span><input class="pay-check-amount" id="payAmountInsurance" type="number" min="0" step="0.01" inputmode="decimal" placeholder="المبلغ"><span class="pay-check-unit">درهم</span></label>
 <label class="pay-check"><input type="checkbox" data-pay-check="kit"><span class="pay-check-label">👕 البدلة</span><input class="pay-check-amount" id="payAmountKit" type="number" min="0" step="0.01" inputmode="decimal"><span class="pay-check-unit">درهم</span></label>
 <label class="pay-check"><input type="checkbox" data-pay-check="tracksuit_small"><span class="pay-check-label">🧥 لباس التدريب — الصغار</span><input class="pay-check-amount" id="payAmountTracksuitSmall" type="number" min="0" step="0.01" inputmode="decimal"><span class="pay-check-unit">درهم</span></label>
 <label class="pay-check"><input type="checkbox" data-pay-check="tracksuit_big"><span class="pay-check-label">🧥 لباس التدريب — الكبار</span><input class="pay-check-amount" id="payAmountTracksuitBig" type="number" min="0" step="0.01" inputmode="decimal"><span class="pay-check-unit">درهم</span></label>
@@ -678,6 +681,7 @@ main{padding-top:6px}
 <form id="settingsForm">
 <div class="field"><label>الشهر (درهم)</label><input id="sMonthly" type="number" min="0" step="0.01" value="100" placeholder="ضبط المبلغ"></div>
 <div class="field"><label>واجب الانخراط (درهم)</label><input id="sJoining" type="number" min="0" step="0.01" value="50" placeholder="ضبط المبلغ"></div>
+<div class="field"><label>لصورنص (درهم)</label><input id="sInsurance" type="number" min="0" step="0.01" placeholder="خليها خاوية حتى تحدد المبلغ"></div>
 <div class="field"><label>البدلة (درهم)</label><input id="sKit" type="number" min="0" step="0.01" value="220" placeholder="220"></div>
 <div class="field"><label>لباس التدريب — الصغار (درهم)</label><input id="sTracksuitSmall" type="number" min="0" step="0.01" value="250" placeholder="250"></div>
 <div class="field"><label>لباس التدريب — الكبار (درهم)</label><input id="sTracksuitBig" type="number" min="0" step="0.01" value="280" placeholder="280"></div>
@@ -713,7 +717,7 @@ main{padding-top:6px}
 </main>
 </div>
 
-<script src="config.js?v=22"></script>
+<script src="config.js?v=23"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
@@ -814,7 +818,7 @@ function paymentFor(playerId,type,period){
   return state.payments.find(p=>p.player_id===playerId&&p.type===type&&p.period===period);
 }
 function payTypeLabel(type){
-  return {monthly:"الاشتراك الشهري",joining:"🤝 الانخراط",kit:"👕 البدلة",tracksuit_small:"🧥 لباس التدريب — الصغار",tracksuit_big:"🧥 لباس التدريب — الكبار"}[type]||type;
+  return {monthly:"الاشتراك الشهري",joining:"🤝 الانخراط",insurance:"🛡️ لصورنص",kit:"👕 البدلة",tracksuit_small:"🧥 لباس التدريب — الصغار",tracksuit_big:"🧥 لباس التدريب — الكبار"}[type]||type;
 }
 function joiningPeriod(){
   return state.settings.season||String(new Date().getFullYear());
@@ -827,9 +831,10 @@ function playerStatus(p){
   const tracksuitSmall=paymentFor(p.id,"tracksuit_small",season);
   const tracksuitBig=paymentFor(p.id,"tracksuit_big",season);
   const joining=paymentFor(p.id,"joining",joiningPeriod());
+  const insurance=paymentFor(p.id,"insurance",season);
   const nextDue=monthly?dueDate(addMonths(period,1)):dueDate(period);
   const overdue=!monthly&&today>dueDate(period);
-  return {period,monthly,season,kit,tracksuitSmall,tracksuitBig,joining,nextDue,overdue};
+  return {period,monthly,season,kit,tracksuitSmall,tracksuitBig,joining,insurance,nextDue,overdue};
 }
 const CATEGORIES=["الصغار","الفتيان","الشباب","الكبار"];
 function catName(p){return String((p&&p.category)||"").trim()||"بلا فئة";}
@@ -1018,6 +1023,7 @@ function incomeData(){
   const monthly=rows.filter(p=>p.type==="monthly");
   const joining=rows.filter(p=>p.type==="joining");
   const kit=rows.filter(p=>p.type==="kit");
+  const insurance=rows.filter(p=>p.type==="insurance");
   const tracksuit=rows.filter(p=>p.type==="tracksuit_small"||p.type==="tracksuit_big");
   const players=list=>new Set(list.map(p=>p.player_id)).size;
   const expenseRows=(state.expenses||[]).filter(e=>String(e.spent_at||"").slice(0,7)===month);
@@ -1026,6 +1032,7 @@ function incomeData(){
     monthly:{total:sum(monthly),players:players(monthly)},
     joining:{total:sum(joining),players:players(joining)},
     kit:{total:sum(kit),players:players(kit)},
+    insurance:{total:sum(insurance),players:players(insurance)},
     tracksuit:{total:sum(tracksuit),players:players(tracksuit)}};
 }
 function monthLabel(month){
@@ -1041,6 +1048,7 @@ function renderIncome(){
     card("مداخيل الاشتراكات",money(d.monthly.total),d.monthly.players+" لاعب")+
     card("مداخيل الانخراط",money(d.joining.total),d.joining.players+" لاعب")+
     card("مداخيل البدلة",money(d.kit.total),d.kit.players+" لاعب")+
+    card("مداخيل لصورنص",money(d.insurance.total),d.insurance.players+" لاعب")+
     card("مداخيل لباس التدريب",money(d.tracksuit.total),d.tracksuit.players+" لاعب")+
     card("💵 مجموع المداخيل",money(d.total),"")+
     card("🧾 المصاريف",money(d.expensesTotal),"")+
@@ -1151,7 +1159,8 @@ async function rejectRegistration(id){
 function payBadges(s){
   return '<p class="pay-badges">الشهري: '+(s.monthly?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+
   ' &nbsp;الانخراط: '+(s.joining?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+
-  ' &nbsp;البدلة: '+(s.kit?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+'</p>';
+  ' &nbsp;البدلة: '+(s.kit?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+
+  ' &nbsp;لصورنص: '+(s.insurance?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+'</p>';
 }
 function renderSearchResults(){
   const q=$("search").value,box=$("searchResults");
@@ -1185,6 +1194,7 @@ function renderPlayers(){
     if(f==="overdue"&&!s.overdue)return false;
     if(f==="kit-unpaid"&&s.kit)return false;
     if(f==="joining-unpaid"&&s.joining)return false;
+    if(f==="insurance-unpaid"&&s.insurance)return false;
     return true;
   });
   const rows=cat?baseRows.filter(p=>catName(p)===cat):baseRows;
@@ -1230,19 +1240,20 @@ function bindPayButtons(){
   document.querySelectorAll("[data-qr-card]").forEach(b=>b.onclick=()=>openQrCard(b.dataset.qrCard));
 }
 const FULL_PAY_DEFAULTS={monthly:100,joining:50,kit:220,tracksuit_small:250,tracksuit_big:280};
+function fullPayTypes(){const t=["monthly","joining","kit"];if(Number(feeFor("insurance"))>0)t.push("insurance");return t;}
 function fullPayAmount(type){
   const v=Number(feeFor(type));
   return Number.isFinite(v)&&feeFor(type)!=null&&feeFor(type)!==""?v:FULL_PAY_DEFAULTS[type];
 }
 function fullPayTotal(){
-  return ["monthly","joining","kit"].reduce((sum,t)=>sum+fullPayAmount(t),0);
+  return fullPayTypes().reduce((sum,t)=>sum+fullPayAmount(t),0);
 }
 async function fullPay(playerId,btn){
   const p=state.players.find(x=>x.id===playerId);if(!p)return;
   const total=fullPayTotal();
-  if(!confirm("تسجل "+total.toLocaleString("ar-MA")+" درهم لـ "+p.full_name+"؟\nالشهري + الانخراط + البدلة"))return;
+  if(!confirm("تسجل "+total.toLocaleString("ar-MA")+" درهم لـ "+p.full_name+"؟\nالشهري + الانخراط + البدلة"+(fullPayTypes().includes("insurance")?" + لصورنص":"")))return;
   if(btn)btn.disabled=true;
-  const types=["monthly","joining","kit"];
+  const types=fullPayTypes();
   const rows=types.map(type=>({player_id:playerId,type,period:periodForType(type),
     amount:fullPayAmount(type),paid_at:todayISO(),
     due_date:type==="monthly"?dueDate(periodOf()).toISOString().slice(0,10):null}));
@@ -1264,12 +1275,14 @@ function renderPaymentsOverview(){
   const unpaid=active.filter(p=>!playerStatus(p).monthly);
   const overdue=active.filter(p=>playerStatus(p).overdue);
   const joiningUnpaid=active.filter(p=>!playerStatus(p).joining);
+  const insuranceUnpaid=active.filter(p=>!playerStatus(p).insurance);
   const line=p=>{const s=playerStatus(p);
     return '<div class="player">'+playerHeadHTML(p)+
     '<p class="muted" style="margin:4px 0">'+esc(p.category)+' · الاستحقاق: '+esc(fmtDate(s.nextDue))+(s.overdue?' <span class="badge bad">⏰ متأخر</span>':"")+'</p>'+
     '<p style="margin:8px 0">الاشتراك: '+(s.monthly?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+
     ' &nbsp;الانخراط: '+(s.joining?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+
-    ' &nbsp;البدلة: '+(s.kit?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+'</p>'+
+    ' &nbsp;البدلة: '+(s.kit?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+
+    ' &nbsp;لصورنص: '+(s.insurance?'<span class="badge ok">خلّص ✅</span>':'<span class="badge bad">مازال ❌</span>')+'</p>'+
     (s.monthly?'<span class="badge ok">خلّص هاد الشهر ✅</span>'
       :'<div class="row"><button class="btn primary full-pay" data-full-pay="'+esc(p.id)+'">✅ خلاص كامل '+fullPayTotal().toLocaleString("ar-MA")+'</button><button class="btn primary" data-pay="'+esc(p.id)+'" data-pay-type="monthly">💰 سجّل أنه خلّص</button></div>')+'</div>';};
   const joiningLine=p=>{const s=playerStatus(p);
@@ -1282,6 +1295,7 @@ function renderPaymentsOverview(){
   else if(f==="unpaid"){rows=unpaid;summary='<h3>❌ مازال ما خلّصو ('+unpaid.length+')</h3>';}
   else if(f==="overdue"){rows=overdue;summary='<h3>⏰ متأخرون ('+overdue.length+')</h3>';}
   else if(f==="joining-unpaid"){rows=joiningUnpaid;renderItem=joiningLine;summary='<h3>🤝 الانخراط مازال ('+joiningUnpaid.length+')</h3>';}
+  else if(f==="insurance-unpaid"){rows=insuranceUnpaid;summary='<h3>🛡️ لصورنص مازال ('+insuranceUnpaid.length+')</h3>';}
   else{
     rows=active.slice().sort((a,b)=>(playerStatus(a).monthly?1:0)-(playerStatus(b).monthly?1:0));
     summary='<h3>❌ مازال ما خلّصو ('+unpaid.length+') · ✅ خلّصو ('+paid.length+')</h3>';
@@ -1675,9 +1689,9 @@ function renderPaymentForm(){
   if(current)$("payPlayer").value=current;
   syncPaymentDefaults();
 }
-const PAY_AMOUNT_IDS={monthly:"payAmountMonthly",joining:"payAmountJoining",kit:"payAmountKit",tracksuit_small:"payAmountTracksuitSmall",tracksuit_big:"payAmountTracksuitBig"};
+const PAY_AMOUNT_IDS={monthly:"payAmountMonthly",joining:"payAmountJoining",insurance:"payAmountInsurance",kit:"payAmountKit",tracksuit_small:"payAmountTracksuitSmall",tracksuit_big:"payAmountTracksuitBig"};
 function feeFor(type){
-  return {monthly:state.settings.monthly_fee,joining:state.settings.joining_fee,kit:state.settings.kit_fee,tracksuit_small:state.settings.tracksuit_small_fee,tracksuit_big:state.settings.tracksuit_big_fee}[type];
+  return {monthly:state.settings.monthly_fee,joining:state.settings.joining_fee,insurance:state.settings.insurance_fee,kit:state.settings.kit_fee,tracksuit_small:state.settings.tracksuit_small_fee,tracksuit_big:state.settings.tracksuit_big_fee}[type];
 }
 function periodForType(type){
   return type==="monthly"?periodOf():joiningPeriod();
@@ -1739,7 +1753,7 @@ function renderEvents(){
 function renderSettings(){
   $("sMonthly").value=state.settings.monthly_fee??"";
   $("sJoining").value=state.settings.joining_fee??"";
-  $("sKit").value=state.settings.kit_fee??220;$("sTracksuitSmall").value=state.settings.tracksuit_small_fee??250;$("sTracksuitBig").value=state.settings.tracksuit_big_fee??280;
+  $("sInsurance").value=state.settings.insurance_fee??"";$("sKit").value=state.settings.kit_fee??220;$("sTracksuitSmall").value=state.settings.tracksuit_small_fee??250;$("sTracksuitBig").value=state.settings.tracksuit_big_fee??280;
   $("sSeason").value=state.settings.season||"";
   $("sDueDay").value=state.settings.monthly_due_day||1;
 }
@@ -1899,7 +1913,7 @@ async function downloadBackupCsv(){
   try{
     const attendance=await fetchAttendanceAll();
     const names=Object.fromEntries(state.players.map(p=>[p.id,p.full_name]));
-    const typeAr={monthly:"الاشتراك الشهري",joining:"الانخراط",kit:"البدلة",tracksuit_small:"لباس التدريب — الصغار",tracksuit_big:"لباس التدريب — الكبار"};
+    const typeAr={monthly:"الاشتراك الشهري",joining:"الانخراط",insurance:"لصورنص",kit:"البدلة",tracksuit_small:"لباس التدريب — الصغار",tracksuit_big:"لباس التدريب — الكبار"};
     const lines=[];
     lines.push(csvRow(["نادي أجيال الفريحيين الرياضي — نسخة احتياطية",backupDate()]));
     lines.push("");
@@ -1969,6 +1983,9 @@ $("settingsForm").addEventListener("submit",async e=>{
     season:$("sSeason").value.trim()||null,monthly_due_day:Number($("sDueDay").value||1)};
   const {error}=await client.from("settings").update(row).eq("id",1);
   if(error){msg(error.message);return;}
+  const insVal=$("sInsurance").value?Number($("sInsurance").value):null;
+  const ins=await client.from("settings").update({insurance_fee:insVal}).eq("id",1);
+  if(ins.error){msg("تحفظات الإعدادات، غير مبلغ لصورنص مازال خاصو تحديث قاعدة البيانات: "+ins.error.message);await loadAll();return;}
   msg("تحفظات الإعدادات.",true);await loadAll();
 });
 
@@ -2005,7 +2022,7 @@ if ("serviceWorker" in navigator) {
   });
   window.addEventListener("load", async () => {
     try {
-      const reg = await navigator.serviceWorker.register("./sw.js?v=22", { updateViaCache: "none" });
+      const reg = await navigator.serviceWorker.register("./sw.js?v=23", { updateViaCache: "none" });
       const checkForUpdate = () => { reg.update().catch(() => {}); };
       checkForUpdate();
       setInterval(checkForUpdate, 60 * 1000);
