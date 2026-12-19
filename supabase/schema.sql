@@ -294,15 +294,15 @@ values (1,100,50,220,250,280,'2026-2027')
 on conflict (id) do update set monthly_fee=100, joining_fee=50, kit_fee=220,
   tracksuit_small_fee=250, tracksuit_big_fee=280, season=coalesce(public.settings.season,'2026-2027');
 
--- حصة الأحد 9:00-12:00 ملعب الريزو (الأحد الجاي إلا فات هاد الأحد)
+-- حصة الأحد 8:00-12:00 ملعب الريزو (الأحد الجاي إلا فات هاد الأحد)
 insert into public.schedule_events (type,title,category,starts_at,location,notes,published)
 select 'training','حصة تدريب','جميع الفئات',
-  ((case when (date_trunc('week', now() at time zone 'Africa/Casablanca') + interval '6 days 9 hours')
+  ((case when (date_trunc('week', now() at time zone 'Africa/Casablanca') + interval '6 days 8 hours')
         <= (now() at time zone 'Africa/Casablanca')
-        then date_trunc('week', now() at time zone 'Africa/Casablanca') + interval '13 days 9 hours'
-        else date_trunc('week', now() at time zone 'Africa/Casablanca') + interval '6 days 9 hours' end)
+        then date_trunc('week', now() at time zone 'Africa/Casablanca') + interval '13 days 8 hours'
+        else date_trunc('week', now() at time zone 'Africa/Casablanca') + interval '6 days 8 hours' end)
    at time zone 'Africa/Casablanca'),
-  'ملعب الريزو','يوم الأحد من 9:00 صباحاً إلى 12:00', true
+  'ملعب الريزو','يوم الأحد من 8:00 صباحاً إلى 12:00', true
 where not exists (select 1 from public.schedule_events where title='حصة تدريب' and location='ملعب الريزو');
 
 -- ============================================================
